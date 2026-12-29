@@ -11,9 +11,15 @@ object UssdCodeBuilder {
     const val MAX_AMOUNT_DIGITS = 7
     private const val TRANSFER_PREFIX = "*9*7*"
     private const val BALANCE_CODE = "*9*13#"
+    private const val ARABIC_DECIMAL_SEPARATOR = '\u066B'
+    private const val UNICODE_MINUS = '\u2212'
 
     fun normalizeAmount(raw: String): String {
-        val digits = DigitNormalizer.digitsOnly(raw)
+        val ascii = DigitNormalizer.toAsciiDigits(raw).trim()
+        if (ascii.isEmpty()) return ""
+        if (ascii.startsWith('-') || ascii.startsWith(UNICODE_MINUS)) return ""
+        val integerPart = ascii.substringBefore('.').substringBefore(ARABIC_DECIMAL_SEPARATOR)
+        val digits = DigitNormalizer.digitsOnly(integerPart)
         if (digits.isEmpty()) return ""
         val trimmed = digits.trimStart('0')
         if (trimmed.isEmpty()) return "0"

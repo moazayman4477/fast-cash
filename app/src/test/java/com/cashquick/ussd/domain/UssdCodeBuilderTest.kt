@@ -42,6 +42,26 @@ class UssdCodeBuilderTest {
     }
 
     @Test
+    fun ignoresFractionalPartAfterDecimalSeparator() {
+        assertEquals(AmountResult.Valid("50"), UssdCodeBuilder.validateAmount("50.00"))
+        assertEquals(AmountResult.Valid("1000"), UssdCodeBuilder.validateAmount("1,000.50"))
+        assertEquals(AmountResult.Valid("50"), UssdCodeBuilder.validateAmount("٥٠٫٧٥"))
+        assertEquals(AmountResult.Valid("1000"), UssdCodeBuilder.validateAmount("١٬٠٠٠٫٥٠"))
+        assertEquals(AmountResult.InvalidZero, UssdCodeBuilder.validateAmount("0.50"))
+        assertEquals(AmountResult.Empty, UssdCodeBuilder.validateAmount(".50"))
+    }
+
+    @Test
+    fun rejectsNegativeAmounts() {
+        assertEquals("", UssdCodeBuilder.normalizeAmount("-50"))
+        assertEquals(AmountResult.Empty, UssdCodeBuilder.validateAmount("-50"))
+        assertEquals(AmountResult.Empty, UssdCodeBuilder.validateAmount(" -50.00"))
+        assertEquals(AmountResult.Empty, UssdCodeBuilder.validateAmount("-٠٥٠"))
+        assertEquals(AmountResult.Empty, UssdCodeBuilder.validateAmount(" - 100.25"))
+        assertEquals(AmountResult.Empty, UssdCodeBuilder.validateAmount("\u221250"))
+    }
+
+    @Test
     fun buildsExactTransferAndBalanceCodes() {
         assertEquals(
             "*9*7*01060575945*250#",
