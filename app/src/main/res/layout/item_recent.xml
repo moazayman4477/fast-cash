@@ -9,9 +9,9 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="14dp"
-    android:paddingTop="10dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="10dp">
+    android:paddingTop="4dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -43,13 +43,14 @@
     <TextView
         android:id="@+id/btnLastAmountPill"
         android:layout_width="wrap_content"
-        android:layout_height="32dp"
+        android:layout_height="48dp"
         android:layout_marginStart="6dp"
         android:background="@drawable/bg_pill"
         android:clickable="true"
         android:focusable="true"
         android:fontFeatureSettings="tnum"
         android:gravity="center"
+        android:minWidth="48dp"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
         android:textColor="@color/brand_red"
@@ -59,11 +60,11 @@
 
     <ImageButton
         android:id="@+id/btnRecStar"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="4dp"
         android:background="@drawable/bg_icon_circle"
         android:contentDescription="@string/cd_favorite"
-        android:padding="7dp"
+        android:padding="12dp"
         android:src="@drawable/ic_star_outline" />
 </LinearLayout>

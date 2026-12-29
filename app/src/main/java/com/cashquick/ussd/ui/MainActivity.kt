@@ -127,27 +127,21 @@ class MainActivity : AppCompatActivity() {
     private fun setupInputHandlers() {
         etPhone.filters = arrayOf(DigitInputFilters.phoneNormalizingFilter())
         etPhone.addTextChangedListener(object : TextWatcher {
-            private var insertedCount = 0
-
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                insertedCount = after
-            }
-
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
 
             override fun afterTextChanged(s: Editable?) {
                 if (updatingPhoneText) return
                 val raw = s?.toString().orEmpty()
-                val shouldAutoNormalize = insertedCount > 1 ||
-                    (raw.length >= 12 && EgyptianPhoneParser.parse(raw) is PhoneParseResult.Valid)
-
-                if (shouldAutoNormalize) {
-                    val extracted = EgyptianPhoneParser.extractFromText(raw)
-                        ?: EgyptianPhoneParser.normalizeDirect(raw)
-                    if (extracted != raw) {
-                        setPhoneTextProgrammatically(extracted)
-                        return
+                val extracted = EgyptianPhoneParser.extractFromText(raw)
+                    ?: if (EgyptianPhoneParser.parse(raw) is PhoneParseResult.Valid) {
+                        EgyptianPhoneParser.normalizeDirect(raw)
+                    } else {
+                        null
                     }
+                if (extracted != null && extracted != raw) {
+                    setPhoneTextProgrammatically(extracted)
+                    return
                 }
 
                 syncAttachedLabelWithPhone(raw)
@@ -592,6 +586,7 @@ class MainActivity : AppCompatActivity() {
             val formatted = EgyptianPhoneParser.formatForDisplay(fav.number)
             if (fav.label.isNotEmpty()) {
                 title.text = fav.label
+                title.textDirection = View.TEXT_DIRECTION_ANY_RTL
                 number.text = formatted
                 number.visibility = View.VISIBLE
             } else {
@@ -635,6 +630,7 @@ class MainActivity : AppCompatActivity() {
             val formatted = EgyptianPhoneParser.formatForDisplay(rec.number)
             if (rec.label.isNotEmpty()) {
                 title.text = rec.label
+                title.textDirection = View.TEXT_DIRECTION_ANY_RTL
                 sub.text = formatted
                 sub.textDirection = View.TEXT_DIRECTION_LTR
             } else {
@@ -642,7 +638,7 @@ class MainActivity : AppCompatActivity() {
                 title.textDirection = View.TEXT_DIRECTION_LTR
                 val carrier = EgyptianPhoneParser.carrierForPrefix(rec.number)
                 sub.text = carrier?.let { carrierName(it) }.orEmpty()
-                sub.textDirection = View.TEXT_DIRECTION_LOCALE
+                sub.textDirection = View.TEXT_DIRECTION_ANY_RTL
             }
 
             // Safety rule: tapping Recent fills phone number ONLY.

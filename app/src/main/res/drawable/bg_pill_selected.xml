@@ -2,16 +2,24 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/ripple_neutral">
     <item android:id="@android:id/mask">
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
-            <corners android:radius="999dp" />
-        </shape>
+        <inset
+            android:insetTop="6dp"
+            android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="#FFFFFF" />
+                <corners android:radius="999dp" />
+            </shape>
+        </inset>
     </item>
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/brand_red_soft" />
-            <corners android:radius="999dp" />
-            <stroke android:width="1.5dp" android:color="@color/brand_red" />
-        </shape>
+        <inset
+            android:insetTop="6dp"
+            android:insetBottom="6dp">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/brand_red_soft" />
+                <corners android:radius="999dp" />
+                <stroke android:width="1.5dp" android:color="@color/brand_red" />
+            </shape>
+        </inset>
     </item>
 </ripple>
