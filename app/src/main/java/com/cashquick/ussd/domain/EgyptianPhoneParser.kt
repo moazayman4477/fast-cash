@@ -32,6 +32,8 @@ object EgyptianPhoneParser {
     private const val SUBSCRIBER_8 =
         """(?:\d{8}|\d{4}$SEP\d{4}|\d{3}$SEP\d{5}|\d{3}$SEP\d{2}$SEP\d{3})"""
     private const val BODY_10 =
+        """(?:1[0125]\d{8}|1[0125]$SEP$SUBSCRIBER_8)"""
+    private const val BARE_BODY_10 =
         """(?:1[0125]\d{8}|1[0125]$SEP(?!01[0125])$SUBSCRIBER_8)"""
     private const val BODY_10_OR_334 =
         """(?:$BODY_10|1[0125]\d$SEP\d{3}$SEP\d{4})"""
@@ -46,7 +48,7 @@ object EgyptianPhoneParser {
         // 3. Standard 11-digit local prefix (010 / 011 / 012 / 015)
         Regex("""(?<!\d)$LOCAL_11(?!\d)"""),
         // 4. Bare 10-digit fallback without leading zero (10 / 11 / 12 / 15)
-        Regex("""(?<!\d)$BODY_10(?!\d)""")
+        Regex("""(?<!\d)$BARE_BODY_10(?!\d)""")
     )
 
     fun normalizeDirect(raw: String): String {

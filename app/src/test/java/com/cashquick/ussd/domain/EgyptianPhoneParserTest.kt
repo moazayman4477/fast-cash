@@ -65,6 +65,16 @@ class EgyptianPhoneParserTest {
     }
 
     @Test
+    fun extractsInternationalNumbersWhoseSubscriberStartsWithCarrierPrefixPattern() {
+        assertEquals("01001234567", EgyptianPhoneParser.extractFromText("+20 10 0123 4567"))
+        assertEquals("01001234567", EgyptianPhoneParser.extractFromText("0020 10 0123 4567"))
+        assertEquals("01001234567", EgyptianPhoneParser.extractFromText("+20 (0)10 0123 4567"))
+        assertEquals("01001234567", EgyptianPhoneParser.extractFromText("+20 10 01234567"))
+        assertEquals("01001234567", EgyptianPhoneParser.extractFromText("20 10 0123 4567"))
+        assertEquals("01001234567", EgyptianPhoneParser.extractFromText("20 (0)10 0123 4567"))
+    }
+
+    @Test
     fun parsesAllFourEgyptianCarriersAndFormats344() {
         assertEquals(
             PhoneParseResult.Valid("01060575945", "010 6057 5945", EgyptianCarrier.VODAFONE),
