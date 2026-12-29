@@ -49,6 +49,22 @@ class EgyptianPhoneParserTest {
     }
 
     @Test
+    fun doesNotMergePrecedingOrFollowingAmountsWithFormattedPhoneNumbers() {
+        assertEquals("01060575945", EgyptianPhoneParser.extractFromText("100 010 6057 5945"))
+        assertEquals("01112345678", EgyptianPhoneParser.extractFromText("150 - 011 1234 5678"))
+        assertEquals("01060575945", EgyptianPhoneParser.extractFromText("1000 10 6057 5945"))
+        assertEquals("01060575945", EgyptianPhoneParser.extractFromText("10 010 6057 5945"))
+        assertEquals("01060575945", EgyptianPhoneParser.extractFromText("20 010 6057 5945"))
+        assertEquals("01060575945", EgyptianPhoneParser.extractFromText("010 6057 5945 500"))
+        assertNull(EgyptianPhoneParser.extractFromText("100 013 1234 5678"))
+        assertNull(EgyptianPhoneParser.extractFromText("100 010 6057"))
+        assertNull(EgyptianPhoneParser.extractFromText("20 1234 5678"))
+        assertNull(EgyptianPhoneParser.extractFromText("20 100 200 3000"))
+        assertNull(EgyptianPhoneParser.extractFromText("20 010 6057"))
+        assertNull(EgyptianPhoneParser.extractFromText("10 010 60575"))
+    }
+
+    @Test
     fun parsesAllFourEgyptianCarriersAndFormats344() {
         assertEquals(
             PhoneParseResult.Valid("01060575945", "010 6057 5945", EgyptianCarrier.VODAFONE),

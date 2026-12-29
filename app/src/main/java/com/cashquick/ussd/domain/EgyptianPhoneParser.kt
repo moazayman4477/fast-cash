@@ -28,8 +28,25 @@ object EgyptianPhoneParser {
 
     private val separatorRegex = Regex("""[\s.\-()/]+""")
 
-    private val extractRegex = Regex(
-        """(?<!\d)(?:(?:\+|00)[ \t.\-()]*20[ \t.\-()]*0?|20[ \t.\-()]*0?|0)?[ \t.\-()]*1[ \t.\-()]*[0125](?:[ \t.\-()]*\d){8}(?!\d)"""
+    private const val SEP = """[ \t.\-()]+"""
+    private const val SUBSCRIBER_8 =
+        """(?:\d{8}|\d{4}$SEP\d{4}|\d{3}$SEP\d{5}|\d{3}$SEP\d{2}$SEP\d{3})"""
+    private const val BODY_10 =
+        """(?:1[0125]\d{8}|1[0125]$SEP(?!01[0125])$SUBSCRIBER_8)"""
+    private const val BODY_10_OR_334 =
+        """(?:$BODY_10|1[0125]\d$SEP\d{3}$SEP\d{4})"""
+    private const val LOCAL_11 =
+        """(?:01[0125]\d{8}|01[0125]$SEP$SUBSCRIBER_8|01[0125]\d$SEP\d{3}$SEP\d{4})"""
+
+    private val prioritizedExtractRegexes = listOf(
+        // 1. Explicit international prefix (+20 / 0020)
+        Regex("""(?:\+|(?<!\d)00)[ \t.\-]*20(?:[ \t.\-]*\(0\)[ \t.\-]*$BODY_10_OR_334|[ \t.\-()]*$LOCAL_11|[ \t.\-()]*$BODY_10_OR_334)(?!\d)"""),
+        // 2. Country code 20 without +/00
+        Regex("""(?<!\d)20(?:[ \t.\-]*\(0\)[ \t.\-]*$BODY_10|[ \t.\-()]*$LOCAL_11|[ \t.\-()]*$BODY_10)(?!\d)"""),
+        // 3. Standard 11-digit local prefix (010 / 011 / 012 / 015)
+        Regex("""(?<!\d)$LOCAL_11(?!\d)"""),
+        // 4. Bare 10-digit fallback without leading zero (10 / 11 / 12 / 15)
+        Regex("""(?<!\d)$BODY_10(?!\d)""")
     )
 
     fun normalizeDirect(raw: String): String {
@@ -59,9 +76,15 @@ object EgyptianPhoneParser {
 
     fun extractFromText(text: String): String? {
         val ascii = DigitNormalizer.toAsciiDigits(text)
-        val match = extractRegex.find(ascii) ?: return null
-        val normalized = normalizeDirect(match.value)
-        return if (parse(normalized) is PhoneParseResult.Valid) normalized else null
+        for (regex in prioritizedExtractRegexes) {
+            for (match in regex.findAll(ascii)) {
+                val normalized = normalizeDirect(match.value)
+                if (parse(normalized) is PhoneParseResult.Valid) {
+                    return normalized
+                }
+            }
+        }
+        return null
     }
 
     fun parse(raw: String): PhoneParseResult {
