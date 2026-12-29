@@ -39,7 +39,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private const val EXPANDED_HEIGHT_DP = 100
+        private const val EXPANDED_HEIGHT_DP = 110
         private const val REQ_NEW_TRANSFER = 1000
         private const val REQ_FAV_BASE = 2000
 

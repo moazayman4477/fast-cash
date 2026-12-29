@@ -5,7 +5,7 @@
     android:background="@drawable/bg_widget"
     android:layoutDirection="rtl"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <!-- Header Row -->
     <LinearLayout
@@ -13,12 +13,14 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="8dp">
+        android:paddingBottom="4dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
@@ -27,9 +29,10 @@
         <TextView
             android:id="@+id/widgetBtnNew"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="28dp"
             android:background="@drawable/bg_widget_btn_primary"
             android:gravity="center"
+            android:maxLines="1"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:text="@string/widget_new_transfer"
@@ -62,7 +65,10 @@
         <TextView
             android:id="@+id/widgetFav1"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxHeight="38dp"
+            android:minHeight="38dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_chip"
             android:ellipsize="end"
@@ -78,7 +84,10 @@
         <TextView
             android:id="@+id/widgetFav2"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxHeight="38dp"
+            android:minHeight="38dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_chip"
@@ -95,7 +104,10 @@
         <TextView
             android:id="@+id/widgetFav3"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxHeight="38dp"
+            android:minHeight="38dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_chip"
@@ -115,7 +127,7 @@
         android:id="@+id/widgetRow2"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -124,7 +136,10 @@
         <TextView
             android:id="@+id/widgetFav4"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxHeight="38dp"
+            android:minHeight="38dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_chip"
             android:ellipsize="end"
@@ -140,7 +155,10 @@
         <TextView
             android:id="@+id/widgetFav5"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxHeight="38dp"
+            android:minHeight="38dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_chip"
@@ -157,7 +175,10 @@
         <TextView
             android:id="@+id/widgetFav6"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxHeight="38dp"
+            android:minHeight="38dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:background="@drawable/bg_widget_chip"
