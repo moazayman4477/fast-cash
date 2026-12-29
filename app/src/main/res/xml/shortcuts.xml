@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutId="new_transfer"
+        android:shortcutShortLabel="@string/shortcut_new_transfer">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.cashquick.ussd.ui.MainActivity"
+            android:targetPackage="com.cashquick.ussd">
+            <extra android:name="extra_focus_phone" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

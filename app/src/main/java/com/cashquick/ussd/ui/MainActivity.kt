@@ -35,6 +35,8 @@ import com.cashquick.ussd.domain.FavoriteActionResult
 import com.cashquick.ussd.domain.PhoneParseResult
 import com.cashquick.ussd.domain.SavedContact
 import com.cashquick.ussd.domain.UssdCodeBuilder
+import com.cashquick.ussd.integration.AppShortcutManager
+import com.cashquick.ussd.integration.QuickTransferWidgetProvider
 
 class MainActivity : AppCompatActivity() {
 
@@ -81,6 +83,7 @@ class MainActivity : AppCompatActivity() {
         setupInputHandlers()
         setupButtons()
         reloadContactsAndRender()
+        AppShortcutManager.syncFavorites(this, contactsState.favorites)
         if (savedInstanceState == null) {
             handleIncomingIntent(intent)
         }
@@ -575,7 +578,8 @@ class MainActivity : AppCompatActivity() {
         renderLists()
         updatePhoneUi()
         if (favoritesChanged) {
-            onFavoritesMutatedHook?.invoke(this, contactsState.favorites)
+            QuickTransferWidgetProvider.refreshAll(this)
+            AppShortcutManager.syncFavorites(this, contactsState.favorites)
         }
     }
 
@@ -750,7 +754,5 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_PREFILL_NUMBER = "extra_prefill_number"
         const val EXTRA_PREFILL_LABEL = "extra_prefill_label"
         const val EXTRA_FOCUS_PHONE = "extra_focus_phone"
-
-        internal var onFavoritesMutatedHook: ((Context, List<SavedContact>) -> Unit)? = null
     }
 }
