@@ -127,21 +127,28 @@ class MainActivity : AppCompatActivity() {
     private fun setupInputHandlers() {
         etPhone.filters = arrayOf(DigitInputFilters.phoneNormalizingFilter())
         etPhone.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            private var isInsertion = false
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                isInsertion = after > 0
+            }
+
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
 
             override fun afterTextChanged(s: Editable?) {
                 if (updatingPhoneText) return
                 val raw = s?.toString().orEmpty()
-                val extracted = EgyptianPhoneParser.extractFromText(raw)
-                    ?: if (EgyptianPhoneParser.parse(raw) is PhoneParseResult.Valid) {
-                        EgyptianPhoneParser.normalizeDirect(raw)
-                    } else {
-                        null
+                if (isInsertion) {
+                    val extracted = EgyptianPhoneParser.extractFromText(raw)
+                        ?: if (EgyptianPhoneParser.parse(raw) is PhoneParseResult.Valid) {
+                            EgyptianPhoneParser.normalizeDirect(raw)
+                        } else {
+                            null
+                        }
+                    if (extracted != null && extracted != raw) {
+                        setPhoneTextProgrammatically(extracted)
+                        return
                     }
-                if (extracted != null && extracted != raw) {
-                    setPhoneTextProgrammatically(extracted)
-                    return
                 }
 
                 syncAttachedLabelWithPhone(raw)
