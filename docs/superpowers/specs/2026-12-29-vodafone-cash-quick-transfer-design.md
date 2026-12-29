@@ -22,8 +22,19 @@ Build an ultra-lightweight, 100% offline Android utility that generates and dial
 
 ## 2. User Experience & Entry Points
 
-### 2.1 Main Screen (`MainActivity`)
-Single Arabic RTL screen (`android:supportsRtl="true"`) with high-contrast Vodafone-inspired red accent (`#E60000`) and automatic system light/dark theme (`DayNight`).
+### 2.1 Main Screen (`MainActivity`) & Visual Design Direction
+Single Arabic RTL screen (`android:supportsRtl="true"`) designed for **maximum simplicity, elegance, visual calm, and generous rounded corners** with automatic system light/dark theme (`DayNight`).
+
+#### Visual & Tactile Styling Tokens
+- **Simplicity & Hierarchy:** Airy spacing (`16dp` outer padding, `12dp–16dp` vertical rhythm), zero visual clutter, soft flat elevation using hairline strokes instead of heavy drop shadows.
+- **Harmonious Rounded Corners (every interactive surface uses matched ripple masks so touch ripples stay strictly rounded):**
+  - Main input card, favorite/recent containers, dialogs, and Home Screen Widget container: **`24dp`** radius.
+  - Phone/Amount input boxes, USSD code preview container, primary & secondary buttons: **`16dp`** radius.
+  - Quick amount buttons (`100` / `200` / `500` / `1000`), carrier badge, last-amount pill, inline Paste/Contacts pills, and Widget favorite chips: **full pill (`999dp`)**.
+- **Color Palette (Light / Dark):**
+  - Light: soft canvas `#F6F6F7`, crisp card `#FFFFFF` with `1dp` hairline `#EBECEF`, signature red primary `#E60000` (pressed `#C40000`), soft red highlight `#FFF0F0`, primary text `#18181B`, secondary text `#6B7280`.
+  - Dark: deep canvas `#0F0F12`, elevated card `#1A1A1F` with `1dp` hairline `#2A2A32`, crisp red accent `#FF3B3B` (pressed `#E02828`), subtle red tint `#2D1416`, primary text `#F4F4F6`, secondary text `#9CA3AF`.
+- **Typography:** Clean Arabic UI labels with generous line height, paired with crisp LTR numerals (`fontFeatureSettings="tnum"`) for phone numbers, amounts, and the live `*9*7*...#` preview.
 
 **Critical RTL/LTR Rule:** The overall layout is RTL (Arabic), while the **phone input**, **formatted phone review badge**, **amount input**, and **live USSD code preview** explicitly enforce `android:textDirection="ltr"` so `*9*7*...#` and numbers never visually invert.
 
