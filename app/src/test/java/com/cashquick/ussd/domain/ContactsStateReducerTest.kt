@@ -102,4 +102,19 @@ class ContactsStateReducerTest {
         assertEquals(1, state.favorites.size)
         assertEquals("من المفضلة", ContactsStateReducer.findLabel(state, "01060575945"))
     }
+
+    @Test
+    fun recordTransferBackfillsUnlabeledFavoriteWithoutOverwritingExistingLabel() {
+        var prev = ContactsState()
+        prev = (ContactsStateReducer.saveFavorite(prev, "01060575945", "") as FavoriteActionResult.Updated).state
+        prev = (ContactsStateReducer.saveFavorite(prev, "01112345678", "الاسم الأصلي") as FavoriteActionResult.Updated).state
+
+        val afterBackfill = ContactsStateReducer.recordTransfer(prev, "+20 10 60575945", "أحمد", "250", 100L)
+        assertTrue(afterBackfill.favorites != prev.favorites)
+        assertEquals("أحمد", afterBackfill.favorites[0].label)
+
+        val afterNoOverwrite = ContactsStateReducer.recordTransfer(afterBackfill, "01112345678", "اسم مختلف", "300", 200L)
+        assertEquals(afterBackfill.favorites, afterNoOverwrite.favorites)
+        assertEquals("الاسم الأصلي", afterNoOverwrite.favorites[1].label)
+    }
 }

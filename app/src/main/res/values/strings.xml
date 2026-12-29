@@ -36,7 +36,7 @@
     <string name="carrier_orange">أورانج</string>
     <string name="carrier_we">وي (WE)</string>
     <string name="note_other_wallet">محفظة شبكة أخرى</string>
-    <string name="phone_counter_format">%1$d / 11 رقم</string>
+    <string name="phone_counter_format">&#x2066;%1$d / 11&#x2069; رقم</string>
 
     <string name="err_phone_empty">أدخل رقم المحفظة أولاً</string>
     <string name="err_phone_prefix">رقم مصري غير صحيح (يجب أن يبدأ بـ 010 أو 011 أو 012 أو 015)</string>
@@ -44,7 +44,7 @@
     <string name="err_amount_empty">أدخل المبلغ أولاً</string>
     <string name="err_amount_zero">يجب أن يكون المبلغ 1 جنيه على الأقل</string>
 
-    <string name="toast_copied">تم نسخ الكود: %1$s</string>
+    <string name="toast_copied">تم نسخ الكود: &#x2066;%1$s&#x2069;</string>
     <string name="toast_no_dialer_copied">لم يُعثر على تطبيق الهاتف؛ تم نسخ الكود للحافظة</string>
     <string name="toast_no_contacts_app">لم يُعثر على تطبيق جهات الاتصال</string>
     <string name="toast_clipboard_empty">الحافظة فارغة</string>

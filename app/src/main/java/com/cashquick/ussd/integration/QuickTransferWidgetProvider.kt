@@ -138,7 +138,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
 
         private fun displayChipTitle(fav: SavedContact): String {
             if (fav.label.isNotBlank()) return fav.label
-            return ".." + fav.number.takeLast(4)
+            return "\u200E.." + fav.number.takeLast(4)
         }
     }
 }

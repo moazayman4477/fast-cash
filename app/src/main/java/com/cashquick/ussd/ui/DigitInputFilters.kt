@@ -2,6 +2,7 @@ package com.cashquick.ussd.ui
 
 import android.text.InputFilter
 import com.cashquick.ussd.domain.DigitNormalizer
+import com.cashquick.ussd.domain.EgyptianPhoneParser
 
 object DigitInputFilters {
 
@@ -9,14 +10,29 @@ object DigitInputFilters {
     private const val UNICODE_MINUS = '\u2212'
 
     /**
-     * Converts Arabic-Indic and Persian digits to ASCII 0-9 live while still allowing
-     * pasted phone formatting characters (+, spaces, dashes, parens) so TextWatcher
-     * can normalize pasted strings like "+20 10 60575945" or full WhatsApp messages.
+     * Converts Arabic-Indic and Persian digits to ASCII 0-9 live, extracts an Egyptian
+     * mobile number directly from pasted multi-line or unspaced messages before
+     * DialerKeyListener can strip letters/newlines and fuse digits, and replaces any
+     * remaining line breaks with spaces.
      */
     fun phoneNormalizingFilter(): InputFilter = InputFilter { source, start, end, _, _, _ ->
         val raw = source.subSequence(start, end).toString()
+        normalizePhoneFilterInput(raw)
+    }
+
+    internal fun normalizePhoneFilterInput(raw: String): String? {
         val converted = DigitNormalizer.toAsciiDigits(raw)
-        if (converted == raw) null else converted
+        val normalized = if (converted.length > 1) {
+            EgyptianPhoneParser.extractFromText(converted)
+                ?: if ('\r' in converted || '\n' in converted) {
+                    converted.replace('\r', ' ').replace('\n', ' ')
+                } else {
+                    converted
+                }
+        } else {
+            converted
+        }
+        return if (normalized == raw) null else normalized
     }
 
     /**

@@ -225,11 +225,12 @@ class MainActivity : AppCompatActivity() {
                 val isPlainText = incoming.type?.substringBefore(';')?.trim()
                     .equals("text/plain", ignoreCase = true)
                 if (isPlainText) {
-                    val sharedText = incoming.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+                    val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
                     val extracted = EgyptianPhoneParser.extractFromText(sharedText)
                     if (extracted != null) {
                         attachLabel(extracted, ContactsStateReducer.findLabel(contactsState, extracted))
                         setPhoneTextProgrammatically(extracted)
+                        clearAmountField()
                         focusAmountWithKeyboard()
                     } else {
                         showToast(getString(R.string.toast_no_number_in_share))
@@ -246,8 +247,12 @@ class MainActivity : AppCompatActivity() {
                         prefillLabel.ifBlank { ContactsStateReducer.findLabel(contactsState, normalized) }
                     )
                     setPhoneTextProgrammatically(normalized)
+                    clearAmountField()
                     focusAmountWithKeyboard()
                 } else if (incoming.getBooleanExtra(EXTRA_FOCUS_PHONE, false)) {
+                    attachLabel("", "")
+                    setPhoneTextProgrammatically("")
+                    clearAmountField()
                     etPhone.requestFocus()
                     showKeyboard(etPhone)
                 }
@@ -370,12 +375,13 @@ class MainActivity : AppCompatActivity() {
         val (validPhone, validAmount) = codePair
         val code = UssdCodeBuilder.buildTransferCode(validPhone.normalized, validAmount.normalized)
 
+        val previousFavorites = contactsState.favorites
         contactsState = store.recordTransfer(
             number = validPhone.normalized,
             label = attachedContactLabel,
             amount = validAmount.normalized
         )
-        onContactsStateMutated(favoritesChanged = false)
+        onContactsStateMutated(favoritesChanged = contactsState.favorites != previousFavorites)
         dialOrCopyFallback(code)
     }
 
@@ -454,6 +460,13 @@ class MainActivity : AppCompatActivity() {
         etAmount.setText(value)
         etAmount.setSelection(etAmount.text.length)
         updatingAmountText = false
+    }
+
+    private fun clearAmountField() {
+        setAmountTextProgrammatically("")
+        tvAmountError.visibility = View.GONE
+        updateQuickAmountChips()
+        updatePreview()
     }
 
     private fun attachLabel(number: String, label: String) {
