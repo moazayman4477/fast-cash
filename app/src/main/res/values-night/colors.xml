@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="canvas_bg">#0F0F12</color>
+    <color name="surface_card">#1A1A1F</color>
+    <color name="surface_input">#24242B</color>
+    <color name="surface_preview">#261416</color>
+    <color name="stroke_subtle">#2A2A32</color>
+    <color name="stroke_input">#34343F</color>
+
+    <color name="brand_red">#FF3B3B</color>
+    <color name="brand_red_pressed">#E02828</color>
+    <color name="brand_red_soft">#2D1416</color>
+    <color name="brand_red_soft_stroke">#542226</color>
+
+    <color name="text_primary">#F4F4F6</color>
+    <color name="text_secondary">#9CA3AF</color>
+    <color name="text_hint">#6B7280</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <color name="badge_other_bg">#1E233A</color>
+    <color name="badge_other_text">#A5B4FC</color>
+    <color name="error_text">#F87171</color>
+    <color name="star_active">#FBBF24</color>
+    <color name="ripple_neutral">#29FFFFFF</color>
+    <color name="ripple_on_primary">#33FFFFFF</color>
+
+    <color name="launcher_bg">#E60000</color>
+</resources>

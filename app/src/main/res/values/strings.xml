@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">كاش سريع</string>
+    <string name="share_label">تحويل كاش سريع</string>
+    <string name="tile_label">كاش سريع</string>
+    <string name="widget_description">تحويل سريع ومفضلات فودافون كاش</string>
+
+    <string name="btn_balance">الرصيد</string>
+    <string name="label_phone">رقم المحفظة</string>
+    <string name="hint_phone">010 0000 0000</string>
+    <string name="btn_paste">لصق</string>
+    <string name="btn_contacts">جهات الاتصال</string>
+    <string name="cd_clear">مسح الرقم</string>
+    <string name="cd_favorite">إضافة أو إزالة من المفضلة</string>
+
+    <string name="label_amount">المبلغ (جنيه)</string>
+    <string name="hint_amount">اكتب المبلغ</string>
+    <string name="amount_100">100</string>
+    <string name="amount_200">200</string>
+    <string name="amount_500">500</string>
+    <string name="amount_1000">1000</string>
+    <string name="amount_pill_format">%1$s ج</string>
+
+    <string name="label_code_preview">الكود الجاهز</string>
+    <string name="btn_transfer">تحويل الآن</string>
+    <string name="btn_copy">نسخ الكود</string>
+
+    <string name="section_favorites">المفضلة</string>
+    <string name="section_recents">الأخيرة</string>
+    <string name="btn_clear_all">مسح الكل</string>
+    <string name="empty_favorites">اضغط النجمة بجانب أي رقم لحفظه هنا وفي الويدجت</string>
+    <string name="empty_recents">ستظهر آخر أرقام حوّلت لها هنا</string>
+
+    <string name="carrier_vodafone">فودافون</string>
+    <string name="carrier_e_and">إي آند (اتصالات)</string>
+    <string name="carrier_orange">أورانج</string>
+    <string name="carrier_we">وي (WE)</string>
+    <string name="note_other_wallet">محفظة شبكة أخرى</string>
+    <string name="phone_counter_format">%1$d / 11 رقم</string>
+
+    <string name="err_phone_empty">أدخل رقم المحفظة أولاً</string>
+    <string name="err_phone_prefix">رقم مصري غير صحيح (يجب أن يبدأ بـ 010 أو 011 أو 012 أو 015)</string>
+    <string name="err_phone_length">الرقم يجب أن يتكون من 11 رقماً</string>
+    <string name="err_amount_empty">أدخل المبلغ أولاً</string>
+    <string name="err_amount_zero">يجب أن يكون المبلغ 1 جنيه على الأقل</string>
+
+    <string name="toast_copied">تم نسخ الكود: %1$s</string>
+    <string name="toast_no_dialer_copied">لم يُعثر على تطبيق الهاتف؛ تم نسخ الكود للحافظة</string>
+    <string name="toast_no_contacts_app">لم يُعثر على تطبيق جهات الاتصال</string>
+    <string name="toast_clipboard_empty">الحافظة فارغة</string>
+    <string name="toast_no_number_in_clipboard">لم يُعثر على رقم مصري في الحافظة</string>
+    <string name="toast_no_number_in_share">لم يُعثر على رقم مصري في النص المشارك</string>
+    <string name="toast_favorite_saved">تم الحفظ في المفضلة</string>
+    <string name="toast_favorite_removed">تمت الإزالة من المفضلة</string>
+    <string name="toast_favorite_limit">وصلت للحد الأقصى للمفضلة (20 رقماً)</string>
+    <string name="toast_recents_cleared">تم مسح القائمة الأخيرة</string>
+
+    <string name="dialog_favorite_title">حفظ في المفضلة</string>
+    <string name="dialog_rename_title">تعديل الاسم</string>
+    <string name="dialog_favorite_hint">اسم مختصر (اختياري، مثل: أحمد)</string>
+    <string name="dialog_save">حفظ</string>
+    <string name="dialog_cancel">إلغاء</string>
+    <string name="dialog_remove">حذف</string>
+    <string name="dialog_rename">تعديل الاسم</string>
+    <string name="dialog_clear_recents_title">مسح الأخيرة؟</string>
+    <string name="dialog_clear_recents_message">سيتم حذف جميع الأرقام من قائمة الأخيرة (لن تتأثر المفضلة).</string>
+
+    <string name="widget_new_transfer">تحويل جديد</string>
+    <string name="widget_empty_hint">أضف مفضلات من التطبيق</string>
+    <string name="shortcut_new_transfer">تحويل جديد</string>
+</resources>
