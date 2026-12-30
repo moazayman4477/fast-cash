@@ -1,9 +1,9 @@
 {
-  "versionCode": 4,
-  "versionName": "1.1.2",
-  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=4",
-  "sha256": "5333059220e31b1b7df57f0a09feb7467d7cd26ab94d1dd7a04e703d10c5cffb",
-  "sizeBytes": 1185918,
-  "releaseNotesAr": "إصلاح فحص توقيع التحديثات على أندرويد 9 و10، وتثبيت تلقائي يستبدل النسخة الحالية فورًا، مع تحسينات الأيقونة وحذف عنصر من السجل وإصلاح الـ Widget.",
-  "releasedAt": "2026-12-30T17:49:49Z"
+  "versionCode": 5,
+  "versionName": "1.2.0",
+  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=5",
+  "sha256": "b3c60985d47b7523c98975082d0ba243e6660956966864bae3d58bbf358b4691",
+  "sizeBytes": 1223838,
+  "releaseNotesAr": "إعادة تصميم الـ Widget بالكامل: خانة رقم بعرض كامل مع اسم جهة الاتصال أعلى الرقم، إزالة زر المسح الخطير من المنتصف واستبداله بمسح الرقم فقط، زر تعديل سريع مع مؤشر (Cursor)، شريط سياقي ذكي (لصق / جهات / نافذة المفضلة والأخيرة ← مبالغ سريعة)، وزر نسخ الكود في الهيدر.",
+  "releasedAt": "2026-12-30T19:53:44Z"
 }
