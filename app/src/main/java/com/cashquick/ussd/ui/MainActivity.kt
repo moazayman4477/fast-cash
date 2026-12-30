@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
@@ -23,7 +24,9 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import com.cashquick.ussd.R
 import com.cashquick.ussd.data.ContactsStore
 import com.cashquick.ussd.domain.AmountResult
@@ -47,25 +50,33 @@ class MainActivity : AppCompatActivity() {
 
     private var updatingPhoneText = false
     private var updatingAmountText = false
+    private var mediumTypeface: Typeface? = null
+    private var boldTypeface: Typeface? = null
 
+    private lateinit var btnBalance: ImageButton
     private lateinit var etPhone: EditText
     private lateinit var etAmount: EditText
     private lateinit var btnClearPhone: ImageButton
     private lateinit var btnStar: ImageButton
-    private lateinit var rowPhoneFeedback: View
+    private lateinit var btnPaste: ImageButton
+    private lateinit var btnContacts: ImageButton
+    private lateinit var rowPhonePrimaryFeedback: View
     private lateinit var tvCarrierBadge: TextView
     private lateinit var tvFormattedPhone: TextView
     private lateinit var tvPhoneStatus: TextView
     private lateinit var tvContactLabel: TextView
     private lateinit var tvAmountError: TextView
+    private lateinit var rowCodePreview: View
     private lateinit var tvCodePreview: TextView
+    private lateinit var btnCopy: ImageButton
+    private lateinit var btnTransfer: ImageButton
 
     private lateinit var quickAmountChips: List<Pair<String, TextView>>
+    private lateinit var sectionFavorites: View
     private lateinit var containerFavorites: LinearLayout
-    private lateinit var tvEmptyFavorites: TextView
+    private lateinit var cardRecents: View
     private lateinit var containerRecents: LinearLayout
-    private lateinit var tvEmptyRecents: TextView
-    private lateinit var btnClearRecents: TextView
+    private lateinit var btnClearRecents: ImageButton
 
     private val contactPickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -77,6 +88,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         setContentView(R.layout.activity_main)
         store = ContactsStore(this)
         bindViews()
@@ -89,6 +101,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        reloadContactsAndRender()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -96,17 +113,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        btnBalance = findViewById(R.id.btnBalance)
         etPhone = findViewById(R.id.etPhone)
         etAmount = findViewById(R.id.etAmount)
         btnClearPhone = findViewById(R.id.btnClearPhone)
         btnStar = findViewById(R.id.btnStar)
-        rowPhoneFeedback = findViewById(R.id.rowPhoneFeedback)
+        btnPaste = findViewById(R.id.btnPaste)
+        btnContacts = findViewById(R.id.btnContacts)
+        rowPhonePrimaryFeedback = findViewById(R.id.rowPhonePrimaryFeedback)
         tvCarrierBadge = findViewById(R.id.tvCarrierBadge)
         tvFormattedPhone = findViewById(R.id.tvFormattedPhone)
         tvPhoneStatus = findViewById(R.id.tvPhoneStatus)
         tvContactLabel = findViewById(R.id.tvContactLabel)
         tvAmountError = findViewById(R.id.tvAmountError)
+        rowCodePreview = findViewById(R.id.rowCodePreview)
         tvCodePreview = findViewById(R.id.tvCodePreview)
+        btnCopy = findViewById(R.id.btnCopy)
+        btnTransfer = findViewById(R.id.btnTransfer)
 
         quickAmountChips = listOf(
             "100" to findViewById(R.id.chip100),
@@ -115,16 +138,23 @@ class MainActivity : AppCompatActivity() {
             "1000" to findViewById(R.id.chip1000)
         )
 
+        sectionFavorites = findViewById(R.id.sectionFavorites)
         containerFavorites = findViewById(R.id.containerFavorites)
-        tvEmptyFavorites = findViewById(R.id.tvEmptyFavorites)
+        cardRecents = findViewById(R.id.cardRecents)
         containerRecents = findViewById(R.id.containerRecents)
-        tvEmptyRecents = findViewById(R.id.tvEmptyRecents)
         btnClearRecents = findViewById(R.id.btnClearRecents)
 
-        findViewById<TextView>(R.id.btnPaste).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_paste, 0, 0, 0)
-        findViewById<TextView>(R.id.btnContacts).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_contacts, 0, 0, 0)
-        findViewById<TextView>(R.id.btnTransfer).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_dial, 0, 0, 0)
-        findViewById<TextView>(R.id.btnCopy).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_copy, 0, 0, 0)
+        TooltipCompat.setTooltipText(btnBalance, getString(R.string.tooltip_balance))
+        TooltipCompat.setTooltipText(btnClearPhone, getString(R.string.cd_clear))
+        TooltipCompat.setTooltipText(btnStar, getString(R.string.cd_favorite))
+        TooltipCompat.setTooltipText(btnPaste, getString(R.string.cd_paste))
+        TooltipCompat.setTooltipText(btnContacts, getString(R.string.cd_contacts))
+        TooltipCompat.setTooltipText(btnCopy, getString(R.string.btn_copy))
+        TooltipCompat.setTooltipText(btnTransfer, getString(R.string.btn_transfer))
+        TooltipCompat.setTooltipText(btnClearRecents, getString(R.string.cd_clear_recents))
+
+        mediumTypeface = ResourcesCompat.getFont(this, R.font.ibm_plex_sans_arabic_medium)
+        boldTypeface = ResourcesCompat.getFont(this, R.font.ibm_plex_sans_arabic_bold)
     }
 
     private fun setupInputHandlers() {
@@ -191,7 +221,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
-        findViewById<View>(R.id.btnBalance).setOnClickListener {
+        btnBalance.setOnClickListener {
             dialOrCopyFallback(UssdCodeBuilder.buildBalanceCode())
         }
 
@@ -202,10 +232,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnStar.setOnClickListener { onStarTapped() }
-        findViewById<View>(R.id.btnPaste).setOnClickListener { pasteFromClipboard() }
-        findViewById<View>(R.id.btnContacts).setOnClickListener { launchContactPicker() }
-        findViewById<View>(R.id.btnTransfer).setOnClickListener { performTransfer() }
-        findViewById<View>(R.id.btnCopy).setOnClickListener { copyCurrentCode() }
+        btnPaste.setOnClickListener { pasteFromClipboard() }
+        btnContacts.setOnClickListener { launchContactPicker() }
+        rowCodePreview.setOnClickListener { copyCurrentCode() }
+        btnCopy.setOnClickListener { copyCurrentCode() }
+        btnTransfer.setOnClickListener { performTransfer() }
         btnClearRecents.setOnClickListener { confirmClearRecents() }
 
         for ((value, chip) in quickAmountChips) {
@@ -239,6 +270,11 @@ class MainActivity : AppCompatActivity() {
             }
             else -> {
                 val prefillNumber = incoming.getStringExtra(EXTRA_PREFILL_NUMBER)
+                val prefillAmount = incoming.getStringExtra(EXTRA_PREFILL_AMOUNT)
+                val validPrefillAmount = prefillAmount
+                    ?.let { UssdCodeBuilder.validateAmount(it) as? AmountResult.Valid }
+                    ?.normalized
+
                 if (!prefillNumber.isNullOrBlank()) {
                     val normalized = EgyptianPhoneParser.normalizeDirect(prefillNumber)
                     val prefillLabel = incoming.getStringExtra(EXTRA_PREFILL_LABEL).orEmpty()
@@ -247,8 +283,29 @@ class MainActivity : AppCompatActivity() {
                         prefillLabel.ifBlank { ContactsStateReducer.findLabel(contactsState, normalized) }
                     )
                     setPhoneTextProgrammatically(normalized)
-                    clearAmountField()
-                    focusAmountWithKeyboard()
+                    if (validPrefillAmount != null) {
+                        setAmountTextProgrammatically(validPrefillAmount)
+                        tvAmountError.visibility = View.GONE
+                        updateQuickAmountChips()
+                        updatePreview()
+                    } else {
+                        clearAmountField()
+                        if (EgyptianPhoneParser.parse(normalized) is PhoneParseResult.Valid) {
+                            focusAmountWithKeyboard()
+                        } else {
+                            etPhone.requestFocus()
+                            showKeyboard(etPhone)
+                        }
+                    }
+                } else if (validPrefillAmount != null) {
+                    attachLabel("", "")
+                    setPhoneTextProgrammatically("")
+                    setAmountTextProgrammatically(validPrefillAmount)
+                    tvAmountError.visibility = View.GONE
+                    updateQuickAmountChips()
+                    updatePreview()
+                    etPhone.requestFocus()
+                    showKeyboard(etPhone)
                 } else if (incoming.getBooleanExtra(EXTRA_FOCUS_PHONE, false)) {
                     attachLabel("", "")
                     setPhoneTextProgrammatically("")
@@ -346,7 +403,7 @@ class MainActivity : AppCompatActivity() {
         input.setText(initialLabel)
         input.setSelection(input.text.length)
 
-        AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this)
             .setTitle(title)
             .setView(view)
             .setPositiveButton(R.string.dialog_save) { _, _ ->
@@ -367,7 +424,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .setNegativeButton(R.string.dialog_cancel, null)
-            .show()
+        showRtlDialog(builder)
     }
 
     private fun performTransfer() {
@@ -433,7 +490,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmClearRecents() {
-        AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this)
             .setTitle(R.string.dialog_clear_recents_title)
             .setMessage(R.string.dialog_clear_recents_message)
             .setPositiveButton(R.string.btn_clear_all) { _, _ ->
@@ -442,7 +499,7 @@ class MainActivity : AppCompatActivity() {
                 showToast(getString(R.string.toast_recents_cleared))
             }
             .setNegativeButton(R.string.dialog_cancel, null)
-            .show()
+        showRtlDialog(builder)
     }
 
     private fun setPhoneTextProgrammatically(value: String) {
@@ -483,6 +540,8 @@ class MainActivity : AppCompatActivity() {
             } else {
                 ""
             }
+        } else if (attachedContactLabel.isEmpty() && normalized.length == 11) {
+            attachedContactLabel = ContactsStateReducer.findLabel(contactsState, normalized)
         }
         tvContactLabel.text = attachedContactLabel
         tvContactLabel.visibility = if (attachedContactLabel.isNotEmpty()) View.VISIBLE else View.GONE
@@ -494,20 +553,24 @@ class MainActivity : AppCompatActivity() {
 
         when (val result = EgyptianPhoneParser.parse(raw)) {
             PhoneParseResult.Empty -> {
-                rowPhoneFeedback.visibility = View.GONE
+                rowPhonePrimaryFeedback.visibility = View.GONE
+                tvCarrierBadge.visibility = View.GONE
+                tvFormattedPhone.visibility = View.GONE
+                tvPhoneStatus.visibility = View.GONE
                 updateStarIcon(isFav = false, enabled = false)
             }
             is PhoneParseResult.Valid -> {
-                rowPhoneFeedback.visibility = View.VISIBLE
+                rowPhonePrimaryFeedback.visibility = View.VISIBLE
                 applyCarrierBadge(tvCarrierBadge, result.carrier)
                 tvCarrierBadge.visibility = View.VISIBLE
                 tvFormattedPhone.text = result.formatted
                 tvFormattedPhone.visibility = View.VISIBLE
                 if (result.carrier == EgyptianCarrier.VODAFONE) {
-                    tvPhoneStatus.text = ""
+                    tvPhoneStatus.visibility = View.GONE
                 } else {
                     tvPhoneStatus.text = getString(R.string.note_other_wallet)
                     tvPhoneStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+                    tvPhoneStatus.visibility = View.VISIBLE
                 }
                 updateStarIcon(
                     isFav = ContactsStateReducer.isFavorite(contactsState, result.normalized),
@@ -515,16 +578,18 @@ class MainActivity : AppCompatActivity() {
                 )
             }
             is PhoneParseResult.Incomplete -> {
-                rowPhoneFeedback.visibility = View.VISIBLE
                 if (result.carrierHint != null) {
+                    rowPhonePrimaryFeedback.visibility = View.VISIBLE
                     applyCarrierBadge(tvCarrierBadge, result.carrierHint)
                     tvCarrierBadge.visibility = View.VISIBLE
                 } else {
+                    rowPhonePrimaryFeedback.visibility = View.GONE
                     tvCarrierBadge.visibility = View.GONE
                 }
                 tvFormattedPhone.visibility = View.GONE
                 tvPhoneStatus.text = getString(R.string.phone_counter_format, result.digits.length)
                 tvPhoneStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+                tvPhoneStatus.visibility = View.VISIBLE
                 updateStarIcon(isFav = false, enabled = false)
             }
             is PhoneParseResult.InvalidPrefix, is PhoneParseResult.InvalidLength -> {
@@ -535,7 +600,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPhoneValidationError(result: PhoneParseResult) {
-        rowPhoneFeedback.visibility = View.VISIBLE
+        rowPhonePrimaryFeedback.visibility = View.GONE
         tvCarrierBadge.visibility = View.GONE
         tvFormattedPhone.visibility = View.GONE
         tvPhoneStatus.setTextColor(ContextCompat.getColor(this, R.color.error_text))
@@ -546,6 +611,7 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.err_phone_length)
             is PhoneParseResult.Valid -> ""
         }
+        tvPhoneStatus.visibility = if (tvPhoneStatus.text.isNotEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun updateStarIcon(isFav: Boolean, enabled: Boolean) {
@@ -561,9 +627,10 @@ class MainActivity : AppCompatActivity() {
             chip.setTextColor(
                 ContextCompat.getColor(
                     this,
-                    if (selected) R.color.brand_red else R.color.text_primary
+                    if (selected) R.color.brand_red_accent else R.color.text_primary
                 )
             )
+            chip.typeface = if (selected) boldTypeface else mediumTypeface
         }
     }
 
@@ -581,6 +648,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun reloadContactsAndRender() {
         contactsState = store.load()
+        syncAttachedLabelWithPhone(etPhone.text.toString())
         renderLists()
         updatePhoneUi()
         updateQuickAmountChips()
@@ -600,50 +668,42 @@ class MainActivity : AppCompatActivity() {
         val inflater = LayoutInflater.from(this)
 
         containerFavorites.removeAllViews()
-        tvEmptyFavorites.visibility = if (contactsState.favorites.isEmpty()) View.VISIBLE else View.GONE
+        sectionFavorites.visibility = if (contactsState.favorites.isEmpty()) View.GONE else View.VISIBLE
         for (fav in contactsState.favorites) {
-            val row = inflater.inflate(R.layout.item_favorite, containerFavorites, false)
-            val title = row.findViewById<TextView>(R.id.tvFavTitle)
-            val number = row.findViewById<TextView>(R.id.tvFavNumber)
-            val carrierBadge = row.findViewById<TextView>(R.id.tvFavCarrier)
+            val chip = inflater.inflate(R.layout.item_favorite, containerFavorites, false)
+            val dot = chip.findViewById<View>(R.id.viewFavDot)
+            val title = chip.findViewById<TextView>(R.id.tvFavTitle)
+
+            val carrier = EgyptianPhoneParser.carrierForPrefix(fav.number)
+            dot.setBackgroundResource(
+                if (carrier == EgyptianCarrier.VODAFONE) R.drawable.bg_dot_vodafone else R.drawable.bg_dot_other
+            )
 
             val formatted = EgyptianPhoneParser.formatForDisplay(fav.number)
             if (fav.label.isNotEmpty()) {
                 title.text = fav.label
                 title.textDirection = View.TEXT_DIRECTION_ANY_RTL
-                number.text = formatted
-                number.visibility = View.VISIBLE
             } else {
                 title.text = formatted
                 title.textDirection = View.TEXT_DIRECTION_LTR
-                number.visibility = View.GONE
             }
 
-            val carrier = EgyptianPhoneParser.carrierForPrefix(fav.number)
-            if (carrier != null) {
-                applyCarrierBadge(carrierBadge, carrier)
-                carrierBadge.visibility = View.VISIBLE
-            } else {
-                carrierBadge.visibility = View.GONE
-            }
-
-            row.setOnClickListener {
+            chip.setOnClickListener {
                 attachLabel(fav.number, fav.label)
                 setPhoneTextProgrammatically(fav.number)
                 tvAmountError.visibility = View.GONE
                 focusAmountWithKeyboard()
             }
-            row.setOnLongClickListener {
+            chip.setOnLongClickListener {
                 showFavoriteOptionsDialog(fav)
                 true
             }
-            containerFavorites.addView(row)
+            containerFavorites.addView(chip)
         }
 
         containerRecents.removeAllViews()
         val hasRecents = contactsState.recents.isNotEmpty()
-        tvEmptyRecents.visibility = if (hasRecents) View.GONE else View.VISIBLE
-        btnClearRecents.visibility = if (hasRecents) View.VISIBLE else View.GONE
+        cardRecents.visibility = if (hasRecents) View.VISIBLE else View.GONE
         for (rec in contactsState.recents) {
             val row = inflater.inflate(R.layout.item_recent, containerRecents, false)
             val title = row.findViewById<TextView>(R.id.tvRecTitle)
@@ -674,7 +734,10 @@ class MainActivity : AppCompatActivity() {
             }
 
             if (!rec.lastAmount.isNullOrBlank()) {
-                pill.text = getString(R.string.amount_pill_format, rec.lastAmount)
+                pill.text = rec.lastAmount
+                val cdAmount = getString(R.string.cd_last_amount_format, rec.lastAmount)
+                pill.contentDescription = cdAmount
+                TooltipCompat.setTooltipText(pill, cdAmount)
                 pill.visibility = View.VISIBLE
                 pill.setOnClickListener {
                     attachLabel(rec.number, rec.label)
@@ -690,6 +753,7 @@ class MainActivity : AppCompatActivity() {
 
             val isFav = ContactsStateReducer.isFavorite(contactsState, rec.number)
             star.setImageResource(if (isFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+            TooltipCompat.setTooltipText(star, getString(R.string.cd_favorite))
             star.setOnClickListener {
                 if (ContactsStateReducer.isFavorite(contactsState, rec.number)) {
                     contactsState = store.removeFavorite(rec.number)
@@ -709,7 +773,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFavoriteOptionsDialog(fav: SavedContact) {
         val options = arrayOf(getString(R.string.dialog_rename), getString(R.string.dialog_remove))
-        AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this)
             .setTitle(fav.label.ifEmpty { EgyptianPhoneParser.formatForDisplay(fav.number) })
             .setItems(options) { _, which ->
                 when (which) {
@@ -725,14 +789,20 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            .show()
+        showRtlDialog(builder)
+    }
+
+    private fun showRtlDialog(builder: AlertDialog.Builder) {
+        val dialog = builder.create()
+        dialog.show()
+        dialog.window?.decorView?.layoutDirection = View.LAYOUT_DIRECTION_RTL
     }
 
     private fun applyCarrierBadge(badge: TextView, carrier: EgyptianCarrier) {
         badge.text = carrierName(carrier)
         if (carrier == EgyptianCarrier.VODAFONE) {
             badge.setBackgroundResource(R.drawable.bg_badge_vodafone)
-            badge.setTextColor(ContextCompat.getColor(this, R.color.brand_red))
+            badge.setTextColor(ContextCompat.getColor(this, R.color.brand_red_accent))
         } else {
             badge.setBackgroundResource(R.drawable.bg_badge_other)
             badge.setTextColor(ContextCompat.getColor(this, R.color.badge_other_text))
@@ -766,6 +836,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_PREFILL_NUMBER = "extra_prefill_number"
         const val EXTRA_PREFILL_LABEL = "extra_prefill_label"
+        const val EXTRA_PREFILL_AMOUNT = "extra_prefill_amount"
         const val EXTRA_FOCUS_PHONE = "extra_focus_phone"
     }
 }

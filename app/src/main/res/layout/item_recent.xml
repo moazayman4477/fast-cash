@@ -7,6 +7,8 @@
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:minHeight="56dp"
     android:orientation="horizontal"
     android:paddingStart="14dp"
     android:paddingTop="4dp"
@@ -17,6 +19,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:gravity="start"
         android:orientation="vertical">
 
         <TextView
@@ -24,17 +27,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/ibm_plex_sans_arabic_bold"
+            android:fontFeatureSettings="tnum"
             android:maxLines="1"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvRecSub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/ibm_plex_sans_arabic_medium"
             android:fontFeatureSettings="tnum"
+            android:maxLines="1"
             android:textColor="@color/text_secondary"
             android:textDirection="ltr"
             android:textSize="12sp" />
@@ -48,23 +55,28 @@
         android:background="@drawable/bg_pill"
         android:clickable="true"
         android:focusable="true"
+        android:fontFamily="@font/ibm_plex_sans_arabic_bold"
         android:fontFeatureSettings="tnum"
         android:gravity="center"
         android:minWidth="48dp"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:textColor="@color/brand_red"
-        android:textSize="12sp"
-        android:textStyle="bold"
+        android:minHeight="48dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:textColor="@color/brand_red_accent"
+        android:textDirection="ltr"
+        android:textSize="13sp"
         android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/btnRecStar"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="2dp"
         android:background="@drawable/bg_icon_circle"
         android:contentDescription="@string/cd_favorite"
-        android:padding="12dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:padding="13dp"
+        android:scaleType="centerInside"
         android:src="@drawable/ic_star_outline" />
 </LinearLayout>

@@ -28,6 +28,13 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <activity
+            android:name=".integration.WidgetActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.CashQuick.Transparent" />
+
         <receiver
             android:name=".integration.QuickTransferWidgetProvider"
             android:exported="true">
