@@ -83,4 +83,88 @@ class UpdatePolicyTest {
         assertFalse(UpdatePolicy.isExpectedSha256("b".repeat(64), validHash))
         assertFalse(UpdatePolicy.isExpectedSha256("short", validHash))
     }
+
+    @Test
+    fun parseManifest_preservesMultilineBulletReleaseNotes() {
+        val multilineJson = """
+            {
+              "versionCode": 5,
+              "versionName": "1.2.0",
+              "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=5",
+              "sha256": "$validHash",
+              "sizeBytes": 1223838,
+              "releaseNotesAr": "تصميم جديد للـ Widget:\n• خانة رقم أعرض\n• مسح الرقم فقط",
+              "releasedAt": "2026-12-30T19:53:44Z"
+            }
+        """.trimIndent()
+        val manifest = UpdatePolicy.parseManifest(multilineJson)
+        assertNotNull(manifest)
+        val expected = "تصميم جديد للـ Widget:\n• خانة رقم أعرض\n• مسح الرقم فقط"
+        assertEquals(expected, manifest!!.releaseNotesAr)
+        assertEquals(expected, UpdatePolicy.parseManifest(UpdatePolicy.manifestToJson(manifest))!!.releaseNotesAr)
+    }
+
+    @Test
+    fun canAttemptSilentInstall_enforcesSdkPermissionModeForegroundAndDedup() {
+        assertTrue(
+            UpdatePolicy.canAttemptSilentInstall(
+                sdkInt = 31,
+                canRequestPackageInstalls = true,
+                mode = UpdateMode.AUTO_DOWNLOAD,
+                isAppInForeground = false,
+                targetVersionCode = 6,
+                lastSilentAttemptVersionCode = 5
+            )
+        )
+        assertFalse(
+            UpdatePolicy.canAttemptSilentInstall(
+                sdkInt = 30,
+                canRequestPackageInstalls = true,
+                mode = UpdateMode.AUTO_DOWNLOAD,
+                isAppInForeground = false,
+                targetVersionCode = 6,
+                lastSilentAttemptVersionCode = 0
+            )
+        )
+        assertFalse(
+            UpdatePolicy.canAttemptSilentInstall(
+                sdkInt = 34,
+                canRequestPackageInstalls = false,
+                mode = UpdateMode.AUTO_DOWNLOAD,
+                isAppInForeground = false,
+                targetVersionCode = 6,
+                lastSilentAttemptVersionCode = 0
+            )
+        )
+        assertFalse(
+            UpdatePolicy.canAttemptSilentInstall(
+                sdkInt = 34,
+                canRequestPackageInstalls = true,
+                mode = UpdateMode.NOTIFY_ONLY,
+                isAppInForeground = false,
+                targetVersionCode = 6,
+                lastSilentAttemptVersionCode = 0
+            )
+        )
+        assertFalse(
+            UpdatePolicy.canAttemptSilentInstall(
+                sdkInt = 34,
+                canRequestPackageInstalls = true,
+                mode = UpdateMode.AUTO_DOWNLOAD,
+                isAppInForeground = true,
+                targetVersionCode = 6,
+                lastSilentAttemptVersionCode = 0
+            )
+        )
+        assertFalse(
+            UpdatePolicy.canAttemptSilentInstall(
+                sdkInt = 34,
+                canRequestPackageInstalls = true,
+                mode = UpdateMode.AUTO_DOWNLOAD,
+                isAppInForeground = false,
+                targetVersionCode = 6,
+                lastSilentAttemptVersionCode = 6
+            )
+        )
+    }
 }

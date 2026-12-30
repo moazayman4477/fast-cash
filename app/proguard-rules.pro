@@ -11,3 +11,6 @@
 -keep public class com.cashquick.ussd.update.UpdateCheckJobService {
     public <init>();
 }
+-keep public class com.cashquick.ussd.update.UpdateInstallReceiver {
+    public <init>();
+}

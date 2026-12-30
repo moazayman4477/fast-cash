@@ -20,6 +20,8 @@ object UpdateNotifier {
     const val CHANNEL_ID = "fast_cash_updates"
     private const val NOTIFICATION_ID_UPDATE = 4101
     private const val REQ_OPEN_UPDATE = 4102
+    private const val NOTIFICATION_ID_INSTALLED = 4103
+    private const val REQ_OPEN_INSTALLED = 4104
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -60,6 +62,19 @@ object UpdateNotifier {
         post(context, title, body)
     }
 
+    fun notifyUpdateInstalled(context: Context, versionName: String) {
+        val title = context.getString(R.string.notif_update_installed_title, versionName)
+        val body = context.getString(R.string.notif_update_installed_body)
+        post(
+            context = context,
+            title = title,
+            body = body,
+            notificationId = NOTIFICATION_ID_INSTALLED,
+            requestCode = REQ_OPEN_INSTALLED,
+            openAboutUpdates = false
+        )
+    }
+
     fun cancel(context: Context) {
         try {
             NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID_UPDATE)
@@ -68,17 +83,26 @@ object UpdateNotifier {
         }
     }
 
-    private fun post(context: Context, title: String, body: String) {
+    private fun post(
+        context: Context,
+        title: String,
+        body: String,
+        notificationId: Int = NOTIFICATION_ID_UPDATE,
+        requestCode: Int = REQ_OPEN_UPDATE,
+        openAboutUpdates: Boolean = true
+    ) {
         if (!canPostNotifications(context)) return
         ensureChannel(context)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(MainActivity.EXTRA_OPEN_ABOUT_UPDATES, true)
+            if (openAboutUpdates) {
+                putExtra(MainActivity.EXTRA_OPEN_ABOUT_UPDATES, true)
+            }
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
-            REQ_OPEN_UPDATE,
+            requestCode,
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -95,7 +119,7 @@ object UpdateNotifier {
             .build()
 
         try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_UPDATE, notification)
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
         } catch (_: SecurityException) {
             // Notification permission revoked concurrently.
         }

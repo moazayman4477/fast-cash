@@ -7,6 +7,7 @@ import java.util.Locale
 object UpdatePolicy {
 
     const val AUTO_CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L
+    const val MIN_SILENT_UPDATE_SDK = 31
     val ALLOWED_APK_HOSTS: Set<String> = setOf("fast-cash-dy6.pages.dev")
     private val SHA256_REGEX = Regex("^[0-9a-f]{64}$")
 
@@ -80,6 +81,22 @@ object UpdatePolicy {
 
     fun shouldNotify(lastNotifiedVersionCode: Int, targetVersionCode: Int): Boolean {
         return targetVersionCode > 0 && targetVersionCode > lastNotifiedVersionCode
+    }
+
+    fun canAttemptSilentInstall(
+        sdkInt: Int,
+        canRequestPackageInstalls: Boolean,
+        mode: UpdateMode,
+        isAppInForeground: Boolean,
+        targetVersionCode: Int,
+        lastSilentAttemptVersionCode: Int
+    ): Boolean {
+        return sdkInt >= MIN_SILENT_UPDATE_SDK &&
+            canRequestPackageInstalls &&
+            mode == UpdateMode.AUTO_DOWNLOAD &&
+            !isAppInForeground &&
+            targetVersionCode > 0 &&
+            targetVersionCode != lastSilentAttemptVersionCode
     }
 
     fun isExpectedSha256(computedHex: String, expectedHex: String): Boolean {

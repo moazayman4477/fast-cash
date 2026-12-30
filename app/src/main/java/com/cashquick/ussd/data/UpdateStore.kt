@@ -61,6 +61,32 @@ class UpdateStore(context: Context) {
             .apply()
     }
 
+    @Synchronized
+    fun getLastSilentInstallAttemptVersionCode(): Int =
+        prefs.getInt(KEY_LAST_SILENT_ATTEMPT_VERSION, 0)
+
+    @Synchronized
+    fun setLastSilentInstallAttemptVersionCode(versionCode: Int) {
+        prefs.edit().putInt(KEY_LAST_SILENT_ATTEMPT_VERSION, versionCode).apply()
+    }
+
+    @Synchronized
+    fun getPendingInstallVersionCode(): Int =
+        prefs.getInt(KEY_PENDING_INSTALL_VERSION, 0)
+
+    @Synchronized
+    fun setPendingInstallVersionCode(versionCode: Int) {
+        prefs.edit().putInt(KEY_PENDING_INSTALL_VERSION, versionCode).apply()
+    }
+
+    @Synchronized
+    fun clearPendingInstallState() {
+        prefs.edit()
+            .remove(KEY_PENDING_INSTALL_VERSION)
+            .remove(KEY_LAST_SILENT_ATTEMPT_VERSION)
+            .apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "cash_quick_update"
         private const val KEY_MODE = "update_mode"
@@ -68,5 +94,7 @@ class UpdateStore(context: Context) {
         private const val KEY_LAST_NOTIFIED_VERSION = "last_notified_version_code"
         private const val KEY_DOWNLOADED_VERSION = "downloaded_version_code"
         private const val KEY_CACHED_MANIFEST = "cached_manifest_json"
+        private const val KEY_LAST_SILENT_ATTEMPT_VERSION = "last_silent_attempt_version_code"
+        private const val KEY_PENDING_INSTALL_VERSION = "pending_install_version_code"
     }
 }

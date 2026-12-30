@@ -36,6 +36,7 @@ import com.cashquick.ussd.domain.SavedContact
 import com.cashquick.ussd.domain.UssdCodeBuilder
 import com.cashquick.ussd.domain.WidgetDraftReducer
 import com.cashquick.ussd.domain.WidgetField
+import com.cashquick.ussd.update.UpdateManager
 
 class WidgetActionActivity : AppCompatActivity() {
 
@@ -105,6 +106,16 @@ class WidgetActionActivity : AppCompatActivity() {
             performPasteFromClipboard()
             finishSilently()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        UpdateManager.onActivityStarted()
+    }
+
+    override fun onStop() {
+        UpdateManager.onActivityStopped()
+        super.onStop()
     }
 
     override fun onDestroy() {

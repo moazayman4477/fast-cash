@@ -20,6 +20,7 @@ import com.cashquick.ussd.domain.WidgetDraftReducer
 import com.cashquick.ussd.domain.WidgetDraftState
 import com.cashquick.ussd.domain.WidgetField
 import com.cashquick.ussd.ui.MainActivity
+import com.cashquick.ussd.update.UpdateManager
 
 class QuickTransferWidgetProvider : AppWidgetProvider() {
 
@@ -62,6 +63,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                 return
             }
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                UpdateManager.onPackageReplaced(context)
                 refreshAll(context)
                 return
             }

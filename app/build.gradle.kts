@@ -61,8 +61,8 @@ android {
         applicationId = "com.cashquick.ussd"
         minSdk = 23
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.2.1"
 
         buildConfigField("String", "POSTHOG_API_KEY", asBuildConfigString(posthogApiKey))
         buildConfigField("String", "POSTHOG_HOST", asBuildConfigString(posthogHost))

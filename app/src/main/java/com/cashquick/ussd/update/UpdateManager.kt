@@ -1,12 +1,14 @@
 package com.cashquick.ussd.update
 
 import android.app.Activity
+import android.app.PendingIntent
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -31,6 +33,7 @@ import java.util.Locale
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 sealed class InstallLaunchResult {
     data object Launched : InstallLaunchResult()
@@ -53,13 +56,77 @@ object UpdateManager {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val busy = AtomicBoolean(false)
+    private val startedActivityCount = AtomicInteger(0)
     private val listeners = CopyOnWriteArraySet<(UpdateState) -> Unit>()
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "FastCash-Updater").apply { isDaemon = true }
     }
 
+    private const val STALE_INSTALL_TIMEOUT_MS = 2L * 60L * 1000L
+
     @Volatile
     private var currentState = UpdateState()
+
+    @Volatile
+    private var activeSessionId = -1
+
+    @Volatile
+    private var installStartedAtMs = 0L
+
+    fun onActivityStarted() {
+        startedActivityCount.incrementAndGet()
+    }
+
+    fun onActivityStopped() {
+        startedActivityCount.updateAndGet { count -> if (count > 0) count - 1 else 0 }
+    }
+
+    fun isAppInForeground(): Boolean = startedActivityCount.get() > 0
+
+    fun canRequestPackageInstalls(context: Context): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            context.packageManager.canRequestPackageInstalls()
+    }
+
+    fun supportsSilentSelfUpdate(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    fun reconcileInstallingState(context: Context) {
+        if (currentState.phase != UpdatePhase.INSTALLING) return
+        val sessionId = activeSessionId
+        val staleByTime = installStartedAtMs == 0L ||
+            (System.currentTimeMillis() - installStartedAtMs) > STALE_INSTALL_TIMEOUT_MS
+        val sessionAlive = if (sessionId != -1) {
+            try {
+                context.packageManager.packageInstaller.mySessions.any { it.sessionId == sessionId }
+            } catch (_: Exception) {
+                false
+            }
+        } else {
+            false
+        }
+        if (staleByTime || !sessionAlive) {
+            activeSessionId = -1
+            installStartedAtMs = 0L
+            hydrateState(context)
+        }
+    }
+
+    fun onPackageReplaced(context: Context) {
+        val appContext = context.applicationContext
+        val store = UpdateStore(appContext)
+        val pendingVersion = store.getPendingInstallVersionCode()
+        store.setCachedManifest(null)
+        store.clearDownloadedState()
+        store.clearPendingInstallState()
+        cleanupUpdatesDir(appContext, keepVersionCode = null)
+        UpdateNotifier.cancel(appContext)
+        activeSessionId = -1
+        installStartedAtMs = 0L
+        if (pendingVersion == BuildConfig.VERSION_CODE) {
+            UpdateNotifier.notifyUpdateInstalled(appContext, BuildConfig.VERSION_NAME)
+        }
+        hydrateState(appContext)
+    }
 
     fun addListener(listener: (UpdateState) -> Unit) {
         listeners.add(listener)
@@ -115,6 +182,7 @@ object UpdateManager {
             if (cached != null || downloadedCode > 0) {
                 store.setCachedManifest(null)
                 store.clearDownloadedState()
+                store.clearPendingInstallState()
                 cleanupUpdatesDir(appContext, keepVersionCode = null)
                 UpdateNotifier.cancel(appContext)
             }
@@ -212,6 +280,7 @@ object UpdateManager {
             if (!UpdatePolicy.isUpdateAvailable(BuildConfig.VERSION_CODE, manifest)) {
                 store.setCachedManifest(null)
                 store.clearDownloadedState()
+                store.clearPendingInstallState()
                 cleanupUpdatesDir(appContext, keepVersionCode = null)
                 UpdateNotifier.cancel(appContext)
                 publish(
@@ -255,7 +324,9 @@ object UpdateManager {
                         downloadedVersionCode = manifest.versionCode
                     )
                 )
-                maybeNotifyReady(appContext, store, manifest)
+                if (!tryBackgroundSilentInstall(appContext, store, manifest, mode)) {
+                    maybeNotifyReady(appContext, store, manifest)
+                }
                 return
             }
 
@@ -309,23 +380,311 @@ object UpdateManager {
         }
     }
 
-    fun launchInstall(activity: Activity, manifest: UpdateManifest): InstallLaunchResult {
-        val apkFile = apkFileFor(activity, manifest.versionCode)
-        if (!apkFile.exists() || !verifyApkIntegrity(activity, apkFile, manifest)) {
-            apkFile.delete()
-            UpdateStore(activity).clearDownloadedState()
-            return InstallLaunchResult.MissingFile
+    fun launchInstall(
+        activity: Activity,
+        manifest: UpdateManifest,
+        onResult: (InstallLaunchResult) -> Unit
+    ) {
+        if (!canRequestPackageInstalls(activity)) {
+            onResult(InstallLaunchResult.NeedsUnknownSourcesPermission)
+            return
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !activity.packageManager.canRequestPackageInstalls()
-        ) {
-            return InstallLaunchResult.NeedsUnknownSourcesPermission
-        }
+        val appContext = activity.applicationContext
+        publish(
+            currentState(appContext).copy(
+                phase = UpdatePhase.INSTALLING,
+                remoteManifest = manifest,
+                downloadedVersionCode = manifest.versionCode,
+                errorMessage = null
+            )
+        )
 
+        executor.execute {
+            val apkFile = apkFileFor(appContext, manifest.versionCode)
+            if (!apkFile.exists() || !verifyApkIntegrity(appContext, apkFile, manifest)) {
+                apkFile.delete()
+                UpdateStore(appContext).clearDownloadedState()
+                hydrateState(appContext)
+                mainHandler.post { onResult(InstallLaunchResult.MissingFile) }
+                return@execute
+            }
+
+            if (!canRequestPackageInstalls(appContext)) {
+                hydrateState(appContext)
+                mainHandler.post { onResult(InstallLaunchResult.NeedsUnknownSourcesPermission) }
+                return@execute
+            }
+
+            val committed = commitPackageInstallerSession(appContext, apkFile, manifest, userInitiated = true)
+            if (committed) {
+                PostHogClient.track(
+                    appContext,
+                    "update_install_prompted",
+                    mapOf("target_version_code" to manifest.versionCode)
+                )
+                mainHandler.post { onResult(InstallLaunchResult.Launched) }
+                return@execute
+            }
+
+            val legacyResult = launchLegacyInstall(appContext, apkFile, manifest)
+            hydrateState(appContext)
+            mainHandler.post { onResult(legacyResult) }
+        }
+    }
+
+    internal fun onInstallNeedsUserAction(
+        context: Context,
+        versionCode: Int,
+        confirmIntent: Intent?,
+        userInitiated: Boolean
+    ) {
+        val appContext = context.applicationContext
+        val store = UpdateStore(appContext)
+        activeSessionId = -1
+        installStartedAtMs = 0L
+        val manifest = store.getCachedManifest()?.takeIf {
+            versionCode == 0 || it.versionCode == versionCode
+        }
+        publish(
+            UpdateState(
+                mode = store.getMode(),
+                phase = UpdatePhase.READY_TO_INSTALL,
+                lastCheckedAtMs = store.getLastCheckedAtMs(),
+                lastNotifiedVersionCode = store.getLastNotifiedVersionCode(),
+                remoteManifest = manifest,
+                downloadedVersionCode = manifest?.versionCode ?: versionCode
+            )
+        )
+        if (userInitiated && isAppInForeground() && confirmIntent != null) {
+            try {
+                confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                appContext.startActivity(confirmIntent)
+                return
+            } catch (_: Exception) {
+                // Fall through to notification if launching confirmation fails.
+            }
+        }
+        if (manifest != null && UpdateNotifier.canPostNotifications(appContext)) {
+            UpdateNotifier.notifyUpdateReady(appContext, manifest)
+            store.setLastNotifiedVersionCode(manifest.versionCode)
+        }
+    }
+
+    internal fun onInstallSucceeded(context: Context, versionCode: Int) {
+        val appContext = context.applicationContext
+        activeSessionId = -1
+        installStartedAtMs = 0L
+        if (versionCode > 0 && versionCode <= BuildConfig.VERSION_CODE) {
+            onPackageReplaced(appContext)
+        }
+    }
+
+    internal fun onInstallAborted(context: Context, versionCode: Int, userInitiated: Boolean) {
+        val appContext = context.applicationContext
+        val store = UpdateStore(appContext)
+        activeSessionId = -1
+        installStartedAtMs = 0L
+        if (store.getPendingInstallVersionCode() == versionCode) {
+            store.setPendingInstallVersionCode(0)
+        }
+        val manifest = store.getCachedManifest()?.takeIf {
+            versionCode == 0 || it.versionCode == versionCode
+        }
+        publish(
+            UpdateState(
+                mode = store.getMode(),
+                phase = UpdatePhase.READY_TO_INSTALL,
+                lastCheckedAtMs = store.getLastCheckedAtMs(),
+                lastNotifiedVersionCode = store.getLastNotifiedVersionCode(),
+                remoteManifest = manifest,
+                downloadedVersionCode = manifest?.versionCode ?: versionCode
+            )
+        )
+        if (!userInitiated && manifest != null) {
+            maybeNotifyReady(appContext, store, manifest)
+        }
+    }
+
+    internal fun onInstallFailed(context: Context, versionCode: Int, userInitiated: Boolean) {
+        val appContext = context.applicationContext
+        val store = UpdateStore(appContext)
+        activeSessionId = -1
+        installStartedAtMs = 0L
+        if (store.getPendingInstallVersionCode() == versionCode) {
+            store.setPendingInstallVersionCode(0)
+        }
+        val manifest = store.getCachedManifest()?.takeIf {
+            versionCode == 0 || it.versionCode == versionCode
+        }
+        if (userInitiated) {
+            publish(
+                UpdateState(
+                    mode = store.getMode(),
+                    phase = UpdatePhase.ERROR,
+                    lastCheckedAtMs = store.getLastCheckedAtMs(),
+                    lastNotifiedVersionCode = store.getLastNotifiedVersionCode(),
+                    remoteManifest = manifest,
+                    downloadedVersionCode = manifest?.versionCode ?: versionCode,
+                    errorMessage = appContext.getString(R.string.update_err_install)
+                )
+            )
+        } else {
+            publish(
+                UpdateState(
+                    mode = store.getMode(),
+                    phase = UpdatePhase.READY_TO_INSTALL,
+                    lastCheckedAtMs = store.getLastCheckedAtMs(),
+                    lastNotifiedVersionCode = store.getLastNotifiedVersionCode(),
+                    remoteManifest = manifest,
+                    downloadedVersionCode = manifest?.versionCode ?: versionCode
+                )
+            )
+            if (manifest != null) {
+                maybeNotifyReady(appContext, store, manifest)
+            }
+        }
+    }
+
+    private fun tryBackgroundSilentInstall(
+        appContext: Context,
+        store: UpdateStore,
+        manifest: UpdateManifest,
+        mode: UpdateMode
+    ): Boolean {
+        val canAttempt = UpdatePolicy.canAttemptSilentInstall(
+            sdkInt = Build.VERSION.SDK_INT,
+            canRequestPackageInstalls = canRequestPackageInstalls(appContext),
+            mode = mode,
+            isAppInForeground = isAppInForeground(),
+            targetVersionCode = manifest.versionCode,
+            lastSilentAttemptVersionCode = store.getLastSilentInstallAttemptVersionCode()
+        )
+        if (!canAttempt) return false
+
+        val apkFile = apkFileFor(appContext, manifest.versionCode)
+        if (!apkFile.exists()) return false
+
+        val committed = commitPackageInstallerSession(
+            appContext = appContext,
+            apkFile = apkFile,
+            manifest = manifest,
+            userInitiated = false
+        )
+        if (committed) {
+            publish(
+                UpdateState(
+                    mode = mode,
+                    phase = UpdatePhase.INSTALLING,
+                    lastCheckedAtMs = store.getLastCheckedAtMs(),
+                    lastNotifiedVersionCode = store.getLastNotifiedVersionCode(),
+                    remoteManifest = manifest,
+                    downloadedVersionCode = manifest.versionCode,
+                    downloadProgressPct = 100
+                )
+            )
+            PostHogClient.track(
+                appContext,
+                "update_install_prompted",
+                mapOf("target_version_code" to manifest.versionCode, "auto" to true)
+            )
+        }
+        return committed
+    }
+
+    private fun commitPackageInstallerSession(
+        appContext: Context,
+        apkFile: File,
+        manifest: UpdateManifest,
+        userInitiated: Boolean
+    ): Boolean {
+        val store = UpdateStore(appContext)
+        val packageInstaller = appContext.packageManager.packageInstaller
+        var sessionId = -1
+        return try {
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                setAppPackageName(appContext.packageName)
+                setSize(apkFile.length())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    setInstallReason(PackageManager.INSTALL_REASON_USER)
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
+                }
+            }
+
+            sessionId = packageInstaller.createSession(params)
+            val session = packageInstaller.openSession(sessionId)
+            try {
+                session.openWrite("fastcash_update", 0, apkFile.length()).use { output ->
+                    apkFile.inputStream().use { input ->
+                        val buffer = ByteArray(16 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                        }
+                    }
+                    session.fsync(output)
+                }
+
+                val callbackIntent = Intent(appContext, UpdateInstallReceiver::class.java).apply {
+                    action = UpdateInstallReceiver.ACTION_INSTALL_RESULT
+                    setPackage(appContext.packageName)
+                    putExtra(UpdateInstallReceiver.EXTRA_VERSION_CODE, manifest.versionCode)
+                    putExtra(UpdateInstallReceiver.EXTRA_USER_INITIATED, userInitiated)
+                }
+                val piFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                } else {
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                }
+                val pendingIntent = PendingIntent.getBroadcast(
+                    appContext,
+                    sessionId,
+                    callbackIntent,
+                    piFlags
+                )
+
+                store.setPendingInstallVersionCode(manifest.versionCode)
+                if (!userInitiated) {
+                    store.setLastSilentInstallAttemptVersionCode(manifest.versionCode)
+                }
+                activeSessionId = sessionId
+                installStartedAtMs = System.currentTimeMillis()
+                session.commit(pendingIntent.intentSender)
+                true
+            } finally {
+                session.close()
+            }
+        } catch (_: Exception) {
+            if (sessionId != -1) {
+                try {
+                    packageInstaller.abandonSession(sessionId)
+                } catch (_: Exception) {
+                    // Best-effort cleanup.
+                }
+            }
+            activeSessionId = -1
+            installStartedAtMs = 0L
+            if (store.getPendingInstallVersionCode() == manifest.versionCode) {
+                store.setPendingInstallVersionCode(0)
+            }
+            false
+        }
+    }
+
+    private fun launchLegacyInstall(
+        appContext: Context,
+        apkFile: File,
+        manifest: UpdateManifest
+    ): InstallLaunchResult {
         val uri = FileProvider.getUriForFile(
-            activity,
-            "${activity.packageName}.fileprovider",
+            appContext,
+            "${appContext.packageName}.fileprovider",
             apkFile
         )
         val installIntent = Intent(Intent.ACTION_VIEW).apply {
@@ -333,11 +692,10 @@ object UpdateManager {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-
         return try {
-            activity.startActivity(installIntent)
+            appContext.startActivity(installIntent)
             PostHogClient.track(
-                activity,
+                appContext,
                 "update_install_prompted",
                 mapOf("target_version_code" to manifest.versionCode)
             )
@@ -487,7 +845,9 @@ object UpdateManager {
                     "auto" to auto
                 )
             )
-            maybeNotifyReady(appContext, store, manifest)
+            if (!tryBackgroundSilentInstall(appContext, store, manifest, mode)) {
+                maybeNotifyReady(appContext, store, manifest)
+            }
         } catch (_: Exception) {
             partFile.delete()
             publish(

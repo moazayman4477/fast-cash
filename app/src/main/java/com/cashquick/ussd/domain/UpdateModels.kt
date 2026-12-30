@@ -17,6 +17,7 @@ enum class UpdatePhase {
     AVAILABLE,
     DOWNLOADING,
     READY_TO_INSTALL,
+    INSTALLING,
     ERROR
 }
 

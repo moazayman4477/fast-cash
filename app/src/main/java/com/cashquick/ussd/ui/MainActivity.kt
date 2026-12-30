@@ -121,9 +121,8 @@ class MainActivity : AppCompatActivity() {
     ) {
         val manifest = pendingInstallManifest
         pendingInstallManifest = null
-        if (manifest != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            packageManager.canRequestPackageInstalls()
-        ) {
+        aboutUpdatesDialog.refreshInstallPermissionUi()
+        if (manifest != null && UpdateManager.canRequestPackageInstalls(this)) {
             handleInstallRequest(manifest)
         }
     }
@@ -136,6 +135,7 @@ class MainActivity : AppCompatActivity() {
         aboutUpdatesDialog = AboutUpdatesDialog(
             activity = this,
             onRequestInstall = ::handleInstallRequest,
+            onRequestInstallPermission = { requestUnknownSourcesPermission(manifest = null) },
             onRequestNotifications = ::requestUpdateNotificationsPermission
         )
         bindViews()
@@ -158,13 +158,25 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    override fun onStart() {
+        super.onStart()
+        UpdateManager.onActivityStarted()
+    }
+
     override fun onResume() {
         super.onResume()
         reloadContactsAndRender()
+        UpdateManager.reconcileInstallingState(this)
         updateBadgeVisibility()
+        aboutUpdatesDialog.refreshInstallPermissionUi()
         aboutUpdatesDialog.refreshNotificationButton()
         UpdateManager.checkAsync(this, force = false)
         PostHogClient.flushAsync(this)
+    }
+
+    override fun onStop() {
+        UpdateManager.onActivityStopped()
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -997,39 +1009,45 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleInstallRequest(manifest: UpdateManifest) {
-        when (UpdateManager.launchInstall(this, manifest)) {
-            InstallLaunchResult.Launched -> {
-                aboutUpdatesDialog.dismiss()
-                finish()
-            }
-            InstallLaunchResult.NeedsUnknownSourcesPermission -> {
-                pendingInstallManifest = manifest
-                val builder = AlertDialog.Builder(this)
-                    .setTitle(R.string.dialog_unknown_sources_title)
-                    .setMessage(R.string.dialog_unknown_sources_msg)
-                    .setPositiveButton(R.string.dialog_open_settings) { _, _ ->
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            val settingsIntent = Intent(
-                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:$packageName")
-                            )
-                            try {
-                                unknownSourcesLauncher.launch(settingsIntent)
-                            } catch (_: ActivityNotFoundException) {
-                                showToast(getString(R.string.update_err_no_installer))
-                            }
-                        }
-                    }
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                showRtlDialog(builder)
-            }
-            InstallLaunchResult.MissingFile -> {
-                UpdateManager.startDownloadAsync(this, manifest, auto = false)
-            }
-            InstallLaunchResult.NoInstaller -> {
-                showToast(getString(R.string.update_err_no_installer))
+        UpdateManager.launchInstall(this, manifest) { result ->
+            if (isFinishing || isDestroyed) return@launchInstall
+            when (result) {
+                InstallLaunchResult.Launched -> Unit
+                InstallLaunchResult.NeedsUnknownSourcesPermission -> {
+                    requestUnknownSourcesPermission(manifest)
+                }
+                InstallLaunchResult.MissingFile -> {
+                    UpdateManager.startDownloadAsync(this, manifest, auto = false)
+                }
+                InstallLaunchResult.NoInstaller -> {
+                    showToast(getString(R.string.update_err_no_installer))
+                }
             }
         }
+    }
+
+    private fun requestUnknownSourcesPermission(manifest: UpdateManifest?) {
+        pendingInstallManifest = manifest
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_unknown_sources_title)
+            .setMessage(R.string.dialog_unknown_sources_msg)
+            .setPositiveButton(R.string.dialog_open_settings) { _, _ ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val settingsIntent = Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName")
+                    )
+                    try {
+                        unknownSourcesLauncher.launch(settingsIntent)
+                    } catch (_: ActivityNotFoundException) {
+                        showToast(getString(R.string.update_err_no_installer))
+                    }
+                }
+            }
+            .setNegativeButton(R.string.dialog_cancel) { _, _ ->
+                pendingInstallManifest = null
+            }
+        showRtlDialog(builder)
     }
 
     private fun requestUpdateNotificationsPermission() {

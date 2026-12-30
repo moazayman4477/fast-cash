@@ -30,6 +30,7 @@ import com.cashquick.ussd.update.UpdateNotifier
 class AboutUpdatesDialog(
     private val activity: AppCompatActivity,
     private val onRequestInstall: (UpdateManifest) -> Unit,
+    private val onRequestInstallPermission: () -> Unit,
     private val onRequestNotifications: () -> Unit
 ) {
 
@@ -37,12 +38,14 @@ class AboutUpdatesDialog(
     private var autoInstallOnReady = false
     private var tvStatus: TextView? = null
     private var tvReleaseNotes: TextView? = null
+    private var tvInstallHint: TextView? = null
     private var rowProgress: View? = null
     private var progressBar: ProgressBar? = null
     private var tvProgress: TextView? = null
     private var btnModeAuto: TextView? = null
     private var btnModeNotify: TextView? = null
     private var btnAction: TextView? = null
+    private var btnEnableAutoInstall: TextView? = null
     private var btnEnableNotifs: TextView? = null
 
     private val mediumTypeface = ResourcesCompat.getFont(activity, R.font.ibm_plex_sans_arabic_medium)
@@ -71,12 +74,14 @@ class AboutUpdatesDialog(
         val btnClose = view.findViewById<ImageButton>(R.id.btnCloseAbout)
         tvStatus = view.findViewById(R.id.tvUpdateStatus)
         tvReleaseNotes = view.findViewById(R.id.tvReleaseNotes)
+        tvInstallHint = view.findViewById(R.id.tvUpdateInstallHint)
         rowProgress = view.findViewById(R.id.rowUpdateProgress)
         progressBar = view.findViewById(R.id.progressUpdate)
         tvProgress = view.findViewById(R.id.tvUpdateProgress)
         btnModeAuto = view.findViewById(R.id.btnModeAuto)
         btnModeNotify = view.findViewById(R.id.btnModeNotify)
         btnAction = view.findViewById(R.id.btnUpdateAction)
+        btnEnableAutoInstall = view.findViewById(R.id.btnEnableAutoInstall)
         btnEnableNotifs = view.findViewById(R.id.btnEnableNotifs)
 
         val rowLinkedin = view.findViewById<View>(R.id.rowLinkedin)
@@ -94,6 +99,7 @@ class AboutUpdatesDialog(
             UpdateManager.setMode(activity, UpdateMode.NOTIFY_ONLY)
         }
         btnAction?.setOnClickListener { onActionButtonTapped() }
+        btnEnableAutoInstall?.setOnClickListener { onRequestInstallPermission() }
         btnEnableNotifs?.setOnClickListener { onRequestNotifications() }
 
         rowLinkedin.setOnClickListener {
@@ -118,12 +124,14 @@ class AboutUpdatesDialog(
             dialog = null
             tvStatus = null
             tvReleaseNotes = null
+            tvInstallHint = null
             rowProgress = null
             progressBar = null
             tvProgress = null
             btnModeAuto = null
             btnModeNotify = null
             btnAction = null
+            btnEnableAutoInstall = null
             btnEnableNotifs = null
         }
 
@@ -133,7 +141,32 @@ class AboutUpdatesDialog(
 
         UpdateManager.addListener(stateListener)
         renderState(UpdateManager.currentState(activity))
+        refreshInstallPermissionUi()
         refreshNotificationButton()
+    }
+
+    fun refreshInstallPermissionUi() {
+        val state = UpdateManager.currentState(activity)
+        val canInstall = UpdateManager.canRequestPackageInstalls(activity)
+        val isAuto = state.mode == UpdateMode.AUTO_DOWNLOAD
+        val supportsSilent = UpdateManager.supportsSilentSelfUpdate()
+
+        btnEnableAutoInstall?.visibility = if (isAuto && !canInstall &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && supportsSilent
+        ) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+
+        tvInstallHint?.setText(
+            when {
+                !isAuto -> R.string.update_install_hint_notify_only
+                supportsSilent && canInstall -> R.string.update_install_hint_silent_ready
+                supportsSilent -> R.string.update_install_hint_silent_needs_perm
+                else -> R.string.update_install_hint
+            }
+        )
     }
 
     fun refreshNotificationButton() {
@@ -158,10 +191,14 @@ class AboutUpdatesDialog(
                     UpdateManager.checkAsync(activity, force = true)
                 }
             }
-            UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING -> Unit
+            UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING, UpdatePhase.INSTALLING -> Unit
             UpdatePhase.IDLE, UpdatePhase.UP_TO_DATE, UpdatePhase.ERROR -> {
-                autoInstallOnReady = state.phase == UpdatePhase.ERROR && state.mode == UpdateMode.AUTO_DOWNLOAD
-                UpdateManager.checkAsync(activity, force = true)
+                if (state.phase == UpdatePhase.ERROR && state.downloadedVersionCode > 0 && manifest != null) {
+                    onRequestInstall(manifest)
+                } else {
+                    autoInstallOnReady = state.phase == UpdatePhase.ERROR && state.mode == UpdateMode.AUTO_DOWNLOAD
+                    UpdateManager.checkAsync(activity, force = true)
+                }
             }
         }
     }
@@ -179,6 +216,7 @@ class AboutUpdatesDialog(
         val isAuto = state.mode == UpdateMode.AUTO_DOWNLOAD
         styleSegment(autoBtn, selected = isAuto)
         styleSegment(notifyBtn, selected = !isAuto)
+        refreshInstallPermissionUi()
 
         val manifest = state.remoteManifest
         when (state.phase) {
@@ -221,7 +259,9 @@ class AboutUpdatesDialog(
                 statusView.setTextColor(ContextCompat.getColor(activity, R.color.text_primary))
                 bindReleaseNotes(notesView, manifest)
                 progressRow.visibility = View.VISIBLE
+                bar.isIndeterminate = false
                 bar.progress = state.downloadProgressPct
+                pctView.visibility = View.VISIBLE
                 pctView.text = activity.getString(R.string.update_progress_format, state.downloadProgressPct)
                 styleAction(actionBtn, R.string.update_btn_downloading, primary = false, enabled = false)
             }
@@ -239,17 +279,33 @@ class AboutUpdatesDialog(
                     onRequestInstall(manifest)
                 }
             }
+            UpdatePhase.INSTALLING -> {
+                statusView.text = activity.getString(
+                    R.string.update_status_installing,
+                    manifest?.versionName.orEmpty()
+                )
+                statusView.setTextColor(ContextCompat.getColor(activity, R.color.text_primary))
+                bindReleaseNotes(notesView, manifest)
+                progressRow.visibility = View.VISIBLE
+                bar.isIndeterminate = true
+                pctView.visibility = View.GONE
+                styleAction(actionBtn, R.string.update_btn_installing, primary = false, enabled = false)
+            }
             UpdatePhase.ERROR -> {
                 autoInstallOnReady = false
                 statusView.text = state.errorMessage ?: activity.getString(R.string.update_err_generic)
                 statusView.setTextColor(ContextCompat.getColor(activity, R.color.error_text))
                 bindReleaseNotes(notesView, manifest)
                 progressRow.visibility = View.GONE
-                val hasActionableManifest = manifest != null
+                val actionLabel = when {
+                    state.downloadedVersionCode > 0 && manifest != null -> R.string.update_btn_install
+                    manifest != null -> R.string.update_btn_download
+                    else -> R.string.update_btn_check
+                }
                 styleAction(
                     actionBtn,
-                    if (hasActionableManifest) R.string.update_btn_download else R.string.update_btn_check,
-                    primary = false,
+                    actionLabel,
+                    primary = state.downloadedVersionCode > 0 && manifest != null,
                     enabled = true
                 )
             }

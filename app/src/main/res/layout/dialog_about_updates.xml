@@ -115,6 +115,7 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/ibm_plex_sans_arabic_regular"
                 android:gravity="start"
+                android:lineSpacingExtra="3dp"
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_primary"
                 android:textSize="12.5sp"
@@ -191,6 +192,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tvUpdateInstallHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
@@ -215,6 +217,22 @@
                 android:text="@string/update_btn_check"
                 android:textColor="@color/text_primary"
                 android:textSize="13.5sp" />
+
+            <TextView
+                android:id="@+id/btnEnableAutoInstall"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_btn_secondary"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/ibm_plex_sans_arabic_medium"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:text="@string/update_btn_enable_auto_install"
+                android:textColor="@color/brand_red_accent"
+                android:textSize="12.5sp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/btnEnableNotifs"

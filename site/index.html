@@ -23,7 +23,7 @@
       capture_pageleave: true,
       autocapture: true
     });
-    posthog.register({ platform: "web", app_version: "1.2.0" });
+    posthog.register({ platform: "web", app_version: "1.2.1" });
   </script>
   <style>
     @font-face {
@@ -1742,7 +1742,7 @@
           </span>
           <span class="brand-name" translate="no">Fast&nbsp;Cash</span>
         </a>
-        <span class="header-meta" id="headerVersion" translate="no">Android · v1.2.0</span>
+        <span class="header-meta" id="headerVersion" translate="no">Android · v1.2.1</span>
       </div>
     </div>
   </header>
@@ -2174,7 +2174,7 @@
         downloadBtn.addEventListener("click", () => {
           try {
             if (window.posthog && typeof window.posthog.capture === "function") {
-              window.posthog.capture("apk_download_clicked", { version: "1.2.0", source: "hero_cta" });
+              window.posthog.capture("apk_download_clicked", { version: "1.2.1", source: "hero_cta" });
             }
           } catch (_) {}
         });
