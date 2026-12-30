@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F7F7F8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0E0E11" media="(prefers-color-scheme: dark)" />
-  <title>Fast Cash — تحويل فودافون كاش بضغطة واحدة</title>
-  <meta name="description" content="تطبيق أندرويد خفيف وأوفلاين 100% لتحويل فودافون كاش ومعرفة الرصيد بضغطة واحدة مع ويدجت لوحة أرقام 4×4." />
+  <title>Fast Cash</title>
+  <meta name="description" content="تطبيق أندرويد خفيف بدون إنترنت لتحويل فودافون كاش ومعرفة الرصيد بضغطة واحدة، مع ويدجت لوحة أرقام على الشاشة الرئيسية." />
+  <meta property="og:title" content="Fast Cash" />
+  <meta property="og:description" content="حوّل فودافون كاش في ثانيتين. تطبيق أندرويد أوفلاين 100% مع ويدجت تحويل مباشر." />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     @font-face {
@@ -34,38 +37,47 @@
     :root {
       --canvas: #F7F7F8;
       --card: #FFFFFF;
-      --surface: #F2F3F5;
+      --key: #F2F3F5;
+      --key-hover: #E9EBEE;
       --stroke: #E8E9ED;
-      --stroke-strong: #DFE1E6;
+      --stroke-input: #DFE1E6;
       --brand: #E60000;
       --brand-hover: #C40000;
       --brand-accent: #E60000;
       --brand-soft: #FFF0F0;
       --brand-soft-stroke: #FFD4D4;
-      --text: #141417;
-      --text-muted: #646873;
-      --text-subtle: #9499A6;
-      --shadow-cta: 0 10px 24px -8px rgba(230, 0, 0, 0.36);
-      --shadow-card: 0 1px 2px rgba(20, 20, 23, 0.03), 0 16px 40px -24px rgba(20, 20, 23, 0.08);
+      --brand-idle-icon: #D96C6C;
+      --ink: #141417;
+      --ink-secondary: #525660;
+      --ink-muted: #5F636E;
+      --ink-hint: #8A8F9D;
+      --widget-shadow: 0 1px 2px rgba(20, 20, 23, 0.05), 0 14px 32px -16px rgba(20, 20, 23, 0.14);
+      --widget-border: transparent;
+      --cta-shadow: 0 6px 14px -6px rgba(230, 0, 0, 0.45);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
         --canvas: #0E0E11;
         --card: #18181D;
-        --surface: #23232A;
+        --key: #23232A;
+        --key-hover: #2C2C35;
         --stroke: #292932;
-        --stroke-strong: #33333F;
+        --stroke-input: #33333F;
         --brand: #E52E2E;
-        --brand-hover: #C92424;
+        --brand-hover: #CC2525;
         --brand-accent: #FF4D4D;
         --brand-soft: #2B1417;
         --brand-soft-stroke: #542329;
-        --text: #F4F4F6;
-        --text-muted: #9CA3AF;
-        --text-subtle: #6E7482;
-        --shadow-cta: 0 12px 28px -8px rgba(229, 46, 46, 0.42);
-        --shadow-card: 0 20px 44px -24px rgba(0, 0, 0, 0.6);
+        --brand-idle-icon: #B85A60;
+        --ink: #F4F4F6;
+        --ink-secondary: #A1A6B3;
+        --ink-muted: #8E94A3;
+        --ink-hint: #6E7482;
+        --widget-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        --widget-border: #292932;
+        --cta-shadow: 0 6px 16px -6px rgba(229, 46, 46, 0.45);
       }
     }
 
@@ -83,107 +95,147 @@
       min-height: 100svh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
       background-color: var(--canvas);
-      background-image: radial-gradient(circle at 50% 0%, var(--brand-soft) 0%, transparent 52%);
-      color: var(--text);
+      color: var(--ink);
       font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
-    main {
+    .shell {
       width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--stroke);
-      border-radius: 20px;
-      padding: 32px 24px 24px;
-      box-shadow: var(--shadow-card);
-      animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 5vw, 48px);
     }
 
-    .brand {
+    /* Quiet single-row header */
+    header {
+      padding-top: clamp(20px, 3.2vw, 34px);
+    }
+
+    .topbar {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
+      justify-content: space-between;
+      gap: 16px;
     }
 
-    .app-icon {
-      width: 60px;
-      height: 60px;
-      border-radius: 16px;
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: #E60000;
       display: grid;
       place-items: center;
-      box-shadow: var(--shadow-cta);
-      margin-bottom: 16px;
+      flex-shrink: 0;
     }
 
-    .app-icon svg {
-      width: 44px;
-      height: 44px;
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
       display: block;
     }
 
-    h1 {
-      font-size: 28px;
+    .brand-name {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: var(--text);
-      margin-bottom: 8px;
+      letter-spacing: -0.015em;
     }
 
-    .tagline {
-      font-size: 15px;
-      font-weight: 400;
-      color: var(--text-muted);
-      max-width: 34ch;
-      margin-bottom: 22px;
+    .header-meta {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    .ussd-strip {
+    /* Single-screen hero stage */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: clamp(36px, 6vh, 64px) 0 clamp(32px, 5vh, 56px);
+    }
+
+    .hero {
       width: 100%;
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-soft-stroke);
-      border-radius: 14px;
-      padding: 13px 16px;
-      text-align: center;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 360px);
+      align-items: center;
+      gap: clamp(36px, 7vw, 96px);
+    }
+
+    /* Copy & Primary CTA column */
+    .copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      animation: settle 0.55s var(--ease-out) both;
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 4.6vw, 3.65rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0;
+      color: var(--ink);
+      text-wrap: balance;
       margin-bottom: 18px;
     }
 
-    .ussd-code {
-      display: inline-block;
-      direction: ltr;
-      unicode-bidi: isolate;
-      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
+    .accent-dot {
       color: var(--brand-accent);
     }
 
-    .download-btn {
+    .lead {
+      font-size: clamp(1rem, 1.35vw, 1.125rem);
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      max-width: 32ch;
+      text-wrap: pretty;
+      margin-bottom: 32px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
       width: 100%;
-      min-height: 58px;
+    }
+
+    .download-btn {
+      min-width: 268px;
+      min-height: 60px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 14px 24px;
+      padding: 0 30px;
       border-radius: 14px;
       background: var(--brand);
       color: #FFFFFF;
       text-decoration: none;
       font-size: 17px;
       font-weight: 700;
-      box-shadow: var(--shadow-cta);
-      transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+      box-shadow: var(--cta-shadow);
+      transition: background-color 0.16s ease, transform 0.14s var(--ease-out);
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -202,110 +254,286 @@
     }
 
     .download-btn svg {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       flex-shrink: 0;
     }
 
-    .meta {
+    .facts {
       display: flex;
       align-items: center;
-      justify-content: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 12.5px;
+      gap: 10px;
+      font-size: 13.5px;
       font-weight: 500;
-      color: var(--text-subtle);
+      color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .meta-dot {
+    .fact-sep {
       width: 3px;
       height: 3px;
       border-radius: 999px;
-      background: var(--stroke-strong);
+      background: var(--stroke-input);
     }
 
-    .divider {
-      height: 1px;
-      background: var(--stroke);
-      margin: 22px 0 18px;
-      border: 0;
-    }
-
-    .features {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .feature {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: var(--surface);
-    }
-
-    .feature-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--stroke);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      color: var(--text);
-    }
-
-    .feature-icon svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .feature-text {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-    }
-
-    .feature-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.35;
-    }
-
-    .feature-desc {
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .ltr-inline {
+    .ltr {
       direction: ltr;
       unicode-bidi: isolate;
       font-variant-numeric: tabular-nums;
     }
 
-    footer {
-      margin-top: 18px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-subtle);
-      text-align: center;
+    /* Live Authentic 4x4 Widget Showcase */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      animation: settle 0.65s var(--ease-out) 0.08s both;
     }
 
-    @keyframes rise {
+    .widget {
+      width: 100%;
+      max-width: 344px;
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--widget-border);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--widget-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      user-select: none;
+    }
+
+    /* Widget Row 1: Phone (Left, 1.65) + Amount (Right, 1) */
+    .w-display {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .w-field {
+      height: 50px;
+      min-width: 0;
+      border-radius: 14px;
+      background: var(--key);
+      border: 1.5px solid var(--stroke-input);
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-field.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .w-field-phone {
+      direction: rtl;
+      align-items: flex-start;
+    }
+
+    .w-field-amount {
+      align-items: center;
+    }
+
+    .w-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--brand-accent);
+      line-height: 1.15;
+    }
+
+    .w-phone-val {
+      direction: ltr;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .w-amount-val {
+      direction: ltr;
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .is-placeholder {
+      color: var(--ink-hint);
+    }
+
+    /* Widget Row 2: 5 Icon Actions (RTL: Paste -> Contacts -> Clear -> Open -> Wallet on Left) */
+    .w-actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      direction: rtl;
+    }
+
+    .w-icon-btn {
+      height: 38px;
+      border-radius: 12px;
+      background: var(--key);
+      border: 1px solid var(--stroke);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-icon-btn:hover {
+      background: var(--key-hover);
+    }
+
+    .w-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .w-icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* Widget Row 3: Quick Pills (RTL: 100 -> 1000) */
+    .w-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      direction: rtl;
+    }
+
+    .w-pill {
+      height: 34px;
+      border-radius: 999px;
+      background: var(--key);
+      border: 1px solid var(--stroke);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-pill:hover {
+      background: var(--key-hover);
+    }
+
+    .w-pill.is-selected {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-accent);
+    }
+
+    /* Widget Rows 4-7: LTR 3x4 Numeric Keypad */
+    .w-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      direction: ltr;
+    }
+
+    .w-key {
+      height: 46px;
+      border-radius: 14px;
+      background: var(--key);
+      border: 0;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-key:hover {
+      background: var(--key-hover);
+    }
+
+    .w-key:active {
+      transform: scale(0.95);
+    }
+
+    .w-key svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .w-key-dial {
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-soft-stroke);
+      color: var(--brand-idle-icon);
+    }
+
+    .w-key-dial.is-ready {
+      background: var(--brand);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .w-key-dial.is-ready:hover {
+      background: var(--brand-hover);
+    }
+
+    /* Quiet live USSD output pill beneath widget */
+    .live-code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-soft-stroke);
+      color: var(--brand-accent);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      transition: transform 0.18s var(--ease-out);
+    }
+
+    .live-code.is-pulse {
+      transform: scale(1.04);
+    }
+
+    /* Focus rings for keyboard users */
+    .w-field:focus-visible,
+    .w-icon-btn:focus-visible,
+    .w-pill:focus-visible,
+    .w-key:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 2px;
+    }
+
+    @keyframes settle {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(12px);
       }
       to {
         opacity: 1;
@@ -314,113 +542,276 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      main {
+      .copy, .stage {
         animation: none;
       }
-      .download-btn {
+      .download-btn, .w-key, .w-icon-btn, .live-code {
         transition: none;
       }
     }
 
-    @media (max-width: 400px) {
+    @media (max-width: 820px) {
       main {
-        padding: 26px 18px 20px;
+        align-items: flex-start;
+        padding-top: 32px;
       }
-      h1 {
-        font-size: 25px;
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
       }
-      .ussd-code {
-        font-size: 16px;
+
+      .copy {
+        align-items: flex-start;
+      }
+
+      .download-btn {
+        width: 100%;
+      }
+
+      .stage {
+        width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <main>
-    <div class="brand">
-      <div class="app-icon" aria-hidden="true">
-        <svg viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path fill="#FFFFFF" d="M58,28L36,57h17l-3,23 22,-29H55l3,-23z" />
-        </svg>
-      </div>
-
-      <h1 dir="ltr">Fast Cash</h1>
-      <p class="tagline">
-        حوّل فودافون كاش واستعلم عن الرصيد في ثوانٍ — من الشاشة الرئيسية وبدون إنترنت.
-      </p>
-    </div>
-
-    <div class="ussd-strip" aria-label="نموذج كود التحويل السريع">
-      <span class="ussd-code">*9*7*01060575945*200#</span>
-    </div>
-
-    <a class="download-btn" href="./FastCash.apk" download="FastCash.apk">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3v12" />
-        <path d="M7 10l5 5 5-5" />
-        <path d="M4 19h16" />
-      </svg>
-      <span>تحميل التطبيق</span>
-    </a>
-
-    <div class="meta" aria-label="تفاصيل ملف التطبيق">
-      <span class="ltr-inline">APK</span>
-      <span class="meta-dot" aria-hidden="true"></span>
-      <span class="ltr-inline">1.1 MB</span>
-      <span class="meta-dot" aria-hidden="true"></span>
-      <span class="ltr-inline">Android 6+</span>
-      <span class="meta-dot" aria-hidden="true"></span>
-      <span class="ltr-inline">v1.0.0</span>
-    </div>
-
-    <hr class="divider" />
-
-    <ul class="features">
-      <li class="feature">
-        <span class="feature-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+  <header class="shell">
+    <div class="topbar">
+      <a class="brand-mark" href="#top" aria-label="Fast Cash">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 108 108" fill="none">
+            <path fill="#FFFFFF" d="M58,28L36,57h17l-3,23 22,-29H55l3,-23z" />
           </svg>
         </span>
-        <div class="feature-text">
-          <span class="feature-title">ويدجت بلوحة أرقام كاملة</span>
-          <span class="feature-desc">اكتب الرقم والمبلغ أو اختر من المفضلة وحوّل مباشرة من الشاشة الرئيسية.</span>
-        </div>
-      </li>
+        <span class="brand-name">Fast Cash</span>
+      </a>
+      <span class="header-meta">Android · v1.0.0</span>
+    </div>
+  </header>
 
-      <li class="feature">
-        <span class="feature-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2" />
-            <path d="M21 11.5h-4a2 2 0 0 0 0 4h4" />
-          </svg>
-        </span>
-        <div class="feature-text">
-          <span class="feature-title">لصق ذكي واستعلام رصيد فوري</span>
-          <span class="feature-desc">يستخرج الرقم من رسائل واتساب تلقائياً ويفتح كود الرصيد <span class="ltr-inline">*9*13#</span> بضغطة.</span>
-        </div>
-      </li>
+  <main id="top">
+    <div class="shell">
+      <section class="hero" aria-label="تحميل Fast Cash">
+        <div class="copy">
+          <h1>حوّل فودافون كاش<br />في ثانيتين<span class="accent-dot">.</span></h1>
+          <p class="lead">
+            اكتب الرقم والمبلغ من التطبيق أو من الشاشة الرئيسية مباشرة.
+          </p>
 
-      <li class="feature">
-        <span class="feature-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
-            <path d="M9.5 12l2 2 3.5-4" />
-          </svg>
-        </span>
-        <div class="feature-text">
-          <span class="feature-title">أوفلاين 100% وبدون صلاحيات</span>
-          <span class="feature-desc">لا يطلب إنترنت ولا قراءة جهات الاتصال ولا اتصالاً تلقائياً — خصوصية كاملة.</span>
+          <div class="cta-group">
+            <a class="download-btn" href="./FastCash.apk" download="FastCash.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="M7 10l5 5 5-5" />
+                <path d="M4 19h16" />
+              </svg>
+              <span>تحميل Fast Cash</span>
+            </a>
+
+            <div class="facts">
+              <span>أوفلاين 100%</span>
+              <span class="fact-sep" aria-hidden="true"></span>
+              <span>بدون صلاحيات</span>
+              <span class="fact-sep" aria-hidden="true"></span>
+              <span class="ltr">1.1 MB</span>
+            </div>
+          </div>
         </div>
-      </li>
-    </ul>
+
+        <div class="stage">
+          <div class="widget" role="group" aria-label="معاينة تفاعلية لويدجت Fast Cash">
+            <!-- Row 1: Phone on Left, Amount on Right -->
+            <div class="w-display">
+              <button type="button" class="w-field w-field-phone" id="boxPhone" aria-label="خانة الرقم">
+                <span class="w-label" id="wLabel">أحمد</span>
+                <span class="w-phone-val" id="wPhone">010 6057 5945</span>
+              </button>
+              <button type="button" class="w-field w-field-amount is-active" id="boxAmount" aria-label="خانة المبلغ">
+                <span class="w-amount-val" id="wAmount">200</span>
+              </button>
+            </div>
+
+            <!-- Row 2: 5 Icons (RTL: Paste, Contacts, Clear, Open, Wallet on Left) -->
+            <div class="w-actions">
+              <button type="button" class="w-icon-btn" id="btnSamplePaste" aria-label="لصق رقم">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+                  <path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2" />
+                  <path d="M9 11h6M9 15h4" />
+                </svg>
+              </button>
+              <button type="button" class="w-icon-btn" id="btnSampleContact" aria-label="جهات الاتصال">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="7" r="4" />
+                  <path d="M4 20c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5" />
+                </svg>
+              </button>
+              <button type="button" class="w-icon-btn" id="btnClear" aria-label="مسح">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 7l10 10M17 7L7 17" />
+                </svg>
+              </button>
+              <button type="button" class="w-icon-btn" id="btnOpen" aria-label="فتح التطبيق">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+                  <path d="M15 4h5v5M10 14L20 4" />
+                </svg>
+              </button>
+              <button type="button" class="w-icon-btn" id="btnBalance" aria-label="استعلام الرصيد">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2" />
+                  <path d="M21 11.5h-4a2 2 0 0 0 0 4h4" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Row 3: Quick Amount Pills -->
+            <div class="w-pills">
+              <button type="button" class="w-pill" data-amt="100">100</button>
+              <button type="button" class="w-pill is-selected" data-amt="200">200</button>
+              <button type="button" class="w-pill" data-amt="500">500</button>
+              <button type="button" class="w-pill" data-amt="1000">1000</button>
+            </div>
+
+            <!-- Rows 4-7: Numeric Keypad (LTR) -->
+            <div class="w-keypad">
+              <button type="button" class="w-key" data-digit="1">1</button>
+              <button type="button" class="w-key" data-digit="2">2</button>
+              <button type="button" class="w-key" data-digit="3">3</button>
+              <button type="button" class="w-key" data-digit="4">4</button>
+              <button type="button" class="w-key" data-digit="5">5</button>
+              <button type="button" class="w-key" data-digit="6">6</button>
+              <button type="button" class="w-key" data-digit="7">7</button>
+              <button type="button" class="w-key" data-digit="8">8</button>
+              <button type="button" class="w-key" data-digit="9">9</button>
+              <button type="button" class="w-key" id="btnBack" aria-label="حذف رقم">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" />
+                  <path d="M12 9.5l5 5M17 9.5l-5 5" />
+                </svg>
+              </button>
+              <button type="button" class="w-key" data-digit="0">0</button>
+              <button type="button" class="w-key w-key-dial is-ready" id="btnDial" aria-label="تحويل الآن">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="live-code" id="liveCode" aria-live="polite">*9*7*01060575945*200#</div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    Fast Cash · تطبيق أندرويد مجاني وخفيف
-  </footer>
+  <script>
+    (() => {
+      const state = { phone: "01060575945", label: "أحمد", amount: "200", field: "amount", balanceMode: false };
+      const $ = (id) => document.getElementById(id);
+      const boxPhone = $("boxPhone"), boxAmount = $("boxAmount");
+      const wLabel = $("wLabel"), wPhone = $("wPhone"), wAmount = $("wAmount");
+      const btnDial = $("btnDial"), liveCode = $("liveCode");
+      const pills = [...document.querySelectorAll(".w-pill")];
+
+      const fmtPhone = (d) => d.length <= 3 ? d : d.length <= 7 ? d.slice(0, 3) + " " + d.slice(3) : d.slice(0, 3) + " " + d.slice(3, 7) + " " + d.slice(7);
+      const validPhone = (d) => /^01[0125]\d{8}$/.test(d);
+      const pulseCode = () => {
+        liveCode.classList.remove("is-pulse");
+        void liveCode.offsetWidth;
+        liveCode.classList.add("is-pulse");
+        setTimeout(() => liveCode.classList.remove("is-pulse"), 220);
+      };
+
+      const render = () => {
+        boxPhone.classList.toggle("is-active", state.field === "phone");
+        boxAmount.classList.toggle("is-active", state.field === "amount");
+        wLabel.textContent = state.label;
+        wLabel.style.display = state.label ? "block" : "none";
+        wPhone.textContent = state.phone ? fmtPhone(state.phone) : "010 0000 0000";
+        wPhone.classList.toggle("is-placeholder", !state.phone);
+        wAmount.textContent = state.amount || "0";
+        wAmount.classList.toggle("is-placeholder", !state.amount);
+        pills.forEach((p) => p.classList.toggle("is-selected", p.dataset.amt === state.amount));
+        btnDial.classList.toggle("is-ready", validPhone(state.phone) && Number(state.amount) >= 1);
+        liveCode.textContent = state.balanceMode
+          ? "*9*13#"
+          : `*9*7*${state.phone || "-----------"}*${state.amount || "---"}#`;
+      };
+
+      boxPhone.onclick = () => { state.balanceMode = false; state.field = "phone"; render(); };
+      boxAmount.onclick = () => { state.balanceMode = false; state.field = "amount"; render(); };
+
+      document.querySelectorAll("[data-digit]").forEach((btn) => {
+        btn.onclick = () => {
+          state.balanceMode = false;
+          const d = btn.dataset.digit;
+          if (state.field === "phone") {
+            if (state.phone.length >= 11) return;
+            state.phone += d;
+            state.label = "";
+            if (validPhone(state.phone)) state.field = "amount";
+          } else {
+            if (!state.amount && d === "0") return;
+            if (state.amount.length >= 7) return;
+            state.amount += d;
+          }
+          render();
+        };
+      });
+
+      $("btnBack").onclick = () => {
+        state.balanceMode = false;
+        if (state.field === "phone") {
+          state.phone = state.phone.slice(0, -1);
+          state.label = "";
+        } else if (state.amount) {
+          state.amount = state.amount.slice(0, -1);
+        }
+        render();
+      };
+
+      pills.forEach((p) => {
+        p.onclick = () => {
+          state.balanceMode = false;
+          state.amount = p.dataset.amt;
+          render();
+        };
+      });
+
+      $("btnClear").onclick = () => {
+        state.phone = ""; state.label = ""; state.amount = ""; state.field = "phone"; state.balanceMode = false;
+        render();
+      };
+
+      $("btnSamplePaste").onclick = () => {
+        state.phone = "01060575945"; state.label = ""; state.field = "amount"; state.balanceMode = false;
+        render(); pulseCode();
+      };
+
+      $("btnSampleContact").onclick = () => {
+        state.phone = "01123456789"; state.label = "كريم"; state.field = "amount"; state.balanceMode = false;
+        render(); pulseCode();
+      };
+
+      $("btnBalance").onclick = () => {
+        state.balanceMode = true; render(); pulseCode();
+      };
+
+      $("btnOpen").onclick = () => {
+        state.balanceMode = false; render(); pulseCode();
+      };
+
+      btnDial.onclick = () => {
+        state.balanceMode = false;
+        if (!validPhone(state.phone)) state.field = "phone";
+        else if (!state.amount) state.field = "amount";
+        render(); pulseCode();
+      };
+
+      render();
+    })();
+  </script>
 </body>
 </html>
