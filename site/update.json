@@ -2,8 +2,8 @@
   "versionCode": 7,
   "versionName": "1.2.2",
   "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=7",
-  "sha256": "36ede7a74e1a531fb9bad02ceda906b703b4eb6af1de75e77bf4a6d6804da582",
-  "sizeBytes": 1231441,
+  "sha256": "b2a03f091a9063f53c717e256cde6f3d2b2f42c946b2d52aa3db6126bbb4c3fd",
+  "sizeBytes": 1231447,
   "releaseNotesAr": "• إصلاح مشكلة تحميل الـ Widget على أندرويد 9\n• تبسيط بنية الـ Widget لضمان إعادة التحميل بعد التحديث\n• الحفاظ على التصميم الجديد والمميزات كاملة",
-  "releasedAt": "2026-12-30T20:44:25Z"
+  "releasedAt": "2026-12-30T20:46:09Z"
 }
