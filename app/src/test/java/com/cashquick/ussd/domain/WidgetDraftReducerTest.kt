@@ -196,6 +196,85 @@ class WidgetDraftReducerTest {
     }
 
     @Test
+    fun clearPhone_clearsOnlyPhoneAndFocusesPhone() {
+        val state = WidgetDraftState(
+            phoneDigits = "01060575945",
+            phoneLabel = "أحمد",
+            amountDigits = "250",
+            activeField = WidgetField.AMOUNT
+        )
+        val next = WidgetDraftReducer.clearPhone(state)
+        assertEquals("", next.phoneDigits)
+        assertEquals("", next.phoneLabel)
+        assertEquals("250", next.amountDigits)
+        assertEquals(WidgetField.PHONE, next.activeField)
+    }
+
+    @Test
+    fun clearAmount_clearsOnlyAmountAndFocusesAmount() {
+        val state = WidgetDraftState(
+            phoneDigits = "01060575945",
+            phoneLabel = "أحمد",
+            amountDigits = "250",
+            activeField = WidgetField.PHONE
+        )
+        val next = WidgetDraftReducer.clearAmount(state)
+        assertEquals("01060575945", next.phoneDigits)
+        assertEquals("أحمد", next.phoneLabel)
+        assertEquals("", next.amountDigits)
+        assertEquals(WidgetField.AMOUNT, next.activeField)
+    }
+
+    @Test
+    fun applyRecent_keepsAmountSafeUnlessExplicitlyProvided() {
+        val state = WidgetDraftState(amountDigits = "150", activeField = WidgetField.PHONE)
+        val phoneOnly = WidgetDraftReducer.applyRecent(state, "01060575945", "أحمد", amount = null)
+        assertEquals("01060575945", phoneOnly.phoneDigits)
+        assertEquals("أحمد", phoneOnly.phoneLabel)
+        assertEquals("150", phoneOnly.amountDigits)
+        assertEquals(WidgetField.AMOUNT, phoneOnly.activeField)
+
+        val withAmount = WidgetDraftReducer.applyRecent(state, "01198765432", "سارة", amount = "500")
+        assertEquals("01198765432", withAmount.phoneDigits)
+        assertEquals("سارة", withAmount.phoneLabel)
+        assertEquals("500", withAmount.amountDigits)
+        assertEquals(WidgetField.AMOUNT, withAmount.activeField)
+
+        val existingValid = WidgetDraftState(phoneDigits = "01060575945", amountDigits = "150", activeField = WidgetField.PHONE)
+        val invalid = WidgetDraftReducer.applyRecent(existingValid, "019123", "خطأ", amount = "900")
+        assertEquals(existingValid, invalid)
+    }
+
+    @Test
+    fun applyEditedPhone_handlesValidPartialBlankAndInvalidInputs() {
+        val state = WidgetDraftState(
+            phoneDigits = "01060575945",
+            phoneLabel = "أحمد",
+            amountDigits = "200",
+            activeField = WidgetField.PHONE
+        )
+        val valid = WidgetDraftReducer.applyEditedPhone(state, "+20 112 345 6789", "محمد")
+        assertEquals("01123456789", valid.phoneDigits)
+        assertEquals("محمد", valid.phoneLabel)
+        assertEquals("200", valid.amountDigits)
+        assertEquals(WidgetField.AMOUNT, valid.activeField)
+
+        val partial = WidgetDraftReducer.applyEditedPhone(state, "٠١٠٦٠", "محمد")
+        assertEquals("01060", partial.phoneDigits)
+        assertEquals("", partial.phoneLabel)
+        assertEquals(WidgetField.PHONE, partial.activeField)
+
+        val cleared = WidgetDraftReducer.applyEditedPhone(state, "   ", "أحمد")
+        assertEquals("", cleared.phoneDigits)
+        assertEquals("", cleared.phoneLabel)
+        assertEquals("200", cleared.amountDigits)
+        assertEquals(WidgetField.PHONE, cleared.activeField)
+
+        val unchanged = WidgetDraftReducer.applyEditedPhone(state, "لا يوجد رقم")
+        assertEquals(state, unchanged)
+    }
+
+    @Test
     fun formatPhoneDraft_formatsProgressivelyInThreeGroups() {
         assertEquals("", WidgetDraftReducer.formatPhoneDraft(""))
         assertEquals("010", WidgetDraftReducer.formatPhoneDraft("010"))

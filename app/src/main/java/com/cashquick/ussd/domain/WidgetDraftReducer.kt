@@ -84,6 +84,65 @@ object WidgetDraftReducer {
 
     fun clearAll(): WidgetDraftState = WidgetDraftState()
 
+    fun clearPhone(state: WidgetDraftState): WidgetDraftState =
+        state.copy(
+            phoneDigits = "",
+            phoneLabel = "",
+            activeField = WidgetField.PHONE
+        )
+
+    fun clearAmount(state: WidgetDraftState): WidgetDraftState =
+        state.copy(
+            amountDigits = "",
+            activeField = WidgetField.AMOUNT
+        )
+
+    fun applyRecent(
+        state: WidgetDraftState,
+        rawPhone: String,
+        label: String = "",
+        amount: String? = null
+    ): WidgetDraftState {
+        val candidate = EgyptianPhoneParser.extractFromText(rawPhone)
+            ?: EgyptianPhoneParser.normalizeDirect(rawPhone)
+        val parsed = EgyptianPhoneParser.parse(candidate) as? PhoneParseResult.Valid
+            ?: return state
+        val withPhone = state.copy(
+            phoneDigits = parsed.normalized,
+            phoneLabel = label.trim(),
+            activeField = WidgetField.AMOUNT
+        )
+        if (amount.isNullOrBlank()) return withPhone
+        val validAmount = UssdCodeBuilder.validateAmount(amount) as? AmountResult.Valid
+            ?: return withPhone
+        return withPhone.copy(amountDigits = validAmount.normalized)
+    }
+
+    fun applyEditedPhone(
+        state: WidgetDraftState,
+        rawInput: String,
+        resolvedLabel: String = ""
+    ): WidgetDraftState {
+        if (rawInput.isBlank()) return clearPhone(state)
+        val extracted = EgyptianPhoneParser.extractFromText(rawInput)
+            ?: EgyptianPhoneParser.normalizeDirect(rawInput)
+        val parsed = EgyptianPhoneParser.parse(extracted)
+        if (parsed is PhoneParseResult.Valid) {
+            return state.copy(
+                phoneDigits = parsed.normalized,
+                phoneLabel = resolvedLabel.trim(),
+                activeField = WidgetField.AMOUNT
+            )
+        }
+        val digits = DigitNormalizer.digitsOnly(rawInput).take(MAX_PHONE_DIGITS)
+        if (digits.isEmpty()) return state
+        return state.copy(
+            phoneDigits = digits,
+            phoneLabel = "",
+            activeField = WidgetField.PHONE
+        )
+    }
+
     fun isReadyToDial(state: WidgetDraftState): Boolean =
         EgyptianPhoneParser.parse(state.phoneDigits) is PhoneParseResult.Valid &&
             UssdCodeBuilder.validateAmount(state.amountDigits) is AmountResult.Valid

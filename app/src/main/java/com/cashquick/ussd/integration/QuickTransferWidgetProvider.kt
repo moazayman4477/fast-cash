@@ -12,9 +12,10 @@ import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import com.cashquick.ussd.R
-import com.cashquick.ussd.data.ContactsStore
 import com.cashquick.ussd.data.WidgetDraftStore
-import com.cashquick.ussd.domain.SavedContact
+import com.cashquick.ussd.domain.EgyptianCarrier
+import com.cashquick.ussd.domain.EgyptianPhoneParser
+import com.cashquick.ussd.domain.PhoneParseResult
 import com.cashquick.ussd.domain.WidgetDraftReducer
 import com.cashquick.ussd.domain.WidgetDraftState
 import com.cashquick.ussd.domain.WidgetField
@@ -37,8 +38,8 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                 refreshAll(context)
                 return
             }
-            ACTION_CLEAR_ALL -> {
-                WidgetDraftStore(context).clear()
+            ACTION_CLEAR_PHONE -> {
+                WidgetDraftStore(context).update { WidgetDraftReducer.clearPhone(it) }
                 refreshAll(context)
                 return
             }
@@ -56,15 +57,6 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                 val amount = intent.getStringExtra(EXTRA_AMOUNT).orEmpty()
                 if (amount.isNotEmpty()) {
                     WidgetDraftStore(context).update { WidgetDraftReducer.setQuickAmount(it, amount) }
-                    refreshAll(context)
-                }
-                return
-            }
-            ACTION_SELECT_FAV -> {
-                val number = intent.getStringExtra(EXTRA_FAV_NUMBER).orEmpty()
-                val label = intent.getStringExtra(EXTRA_FAV_LABEL).orEmpty()
-                if (number.isNotEmpty()) {
-                    WidgetDraftStore(context).update { WidgetDraftReducer.applyContact(it, number, label) }
                     refreshAll(context)
                 }
                 return
@@ -88,9 +80,8 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         val draft = WidgetDraftStore(context).load()
-        val favorites = ContactsStore(context).load().favorites
         for (widgetId in appWidgetIds) {
-            updateSingleWidget(context, appWidgetManager, widgetId, draft, favorites)
+            updateSingleWidget(context, appWidgetManager, widgetId, draft)
         }
     }
 
@@ -101,8 +92,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle
     ) {
         val draft = WidgetDraftStore(context).load()
-        val favorites = ContactsStore(context).load().favorites
-        updateSingleWidget(context, appWidgetManager, appWidgetId, draft, favorites)
+        updateSingleWidget(context, appWidgetManager, appWidgetId, draft)
     }
 
     override fun onDisabled(context: Context) {
@@ -113,24 +103,20 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val ACTION_DIGIT = "com.cashquick.ussd.widget.ACTION_DIGIT"
         private const val ACTION_BACKSPACE = "com.cashquick.ussd.widget.ACTION_BACKSPACE"
-        private const val ACTION_CLEAR_ALL = "com.cashquick.ussd.widget.ACTION_CLEAR_ALL"
+        private const val ACTION_CLEAR_PHONE = "com.cashquick.ussd.widget.ACTION_CLEAR_PHONE"
         private const val ACTION_SELECT_PHONE = "com.cashquick.ussd.widget.ACTION_SELECT_PHONE"
         private const val ACTION_SELECT_AMOUNT = "com.cashquick.ussd.widget.ACTION_SELECT_AMOUNT"
         private const val ACTION_QUICK_AMOUNT = "com.cashquick.ussd.widget.ACTION_QUICK_AMOUNT"
-        private const val ACTION_SELECT_FAV = "com.cashquick.ussd.widget.ACTION_SELECT_FAV"
         private const val ACTION_OPEN_FROM_WIDGET = "com.cashquick.ussd.widget.ACTION_OPEN_FROM_WIDGET"
 
         private const val EXTRA_DIGIT = "extra_digit"
         private const val EXTRA_AMOUNT = "extra_amount"
-        private const val EXTRA_FAV_NUMBER = "extra_fav_number"
-        private const val EXTRA_FAV_LABEL = "extra_fav_label"
 
         private const val REQ_SELECT_PHONE = 1001
         private const val REQ_SELECT_AMOUNT = 1002
-        private const val REQ_CLEAR_ALL = 1003
+        private const val REQ_CLEAR_PHONE = 1003
         private const val REQ_BACKSPACE = 1004
         private const val REQ_DIGIT_BASE = 1100
-        private const val REQ_FAV_BASE = 1200
         private const val REQ_AMOUNT_BASE = 1300
 
         private const val REQ_PASTE = 2001
@@ -138,6 +124,9 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
         private const val REQ_BALANCE = 2003
         private const val REQ_DIAL = 2004
         private const val REQ_OPEN_APP = 2005
+        private const val REQ_COPY = 2006
+        private const val REQ_EDIT = 2007
+        private const val REQ_FAVORITES = 2008
 
         private val QUICK_AMOUNTS = arrayOf("100", "200", "500", "1000")
         private val QUICK_SLOT_IDS = intArrayOf(
@@ -167,9 +156,8 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                 )
                 if (ids.isEmpty()) return
                 val draft = WidgetDraftStore(context).load()
-                val favorites = ContactsStore(context).load().favorites
                 for (id in ids) {
-                    updateSingleWidget(context, manager, id, draft, favorites)
+                    updateSingleWidget(context, manager, id, draft)
                 }
             }
         }
@@ -178,89 +166,80 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             context: Context,
             manager: AppWidgetManager,
             widgetId: Int,
-            draft: WidgetDraftState,
-            favorites: List<SavedContact>
+            draft: WidgetDraftState
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_transfer)
 
+            bindHeader(context, views, draft)
             bindDisplayBoxes(context, views, draft)
-            bindActionBar(context, views, draft)
-            bindQuickStrip(context, views, draft, favorites)
+            bindContextStrip(context, views, draft)
             bindKeypad(context, views, draft)
 
             manager.updateAppWidget(widgetId, views)
         }
 
-        private fun bindDisplayBoxes(
+        private fun bindHeader(
             context: Context,
             views: RemoteViews,
             draft: WidgetDraftState
         ) {
-            val phoneActive = draft.activeField == WidgetField.PHONE
-            views.setInt(
-                R.id.widgetBoxPhone,
-                "setBackgroundResource",
-                if (phoneActive) R.drawable.bg_widget_field_active else R.drawable.bg_widget_field
-            )
-            views.setInt(
-                R.id.widgetBoxAmount,
-                "setBackgroundResource",
-                if (!phoneActive) R.drawable.bg_widget_field_active else R.drawable.bg_widget_field
-            )
+            val phoneResult = EgyptianPhoneParser.parse(draft.phoneDigits)
+            val ready = WidgetDraftReducer.isReadyToDial(draft)
 
-            if (draft.phoneLabel.isNotBlank()) {
-                views.setTextViewText(R.id.tvWidgetPhoneLabel, draft.phoneLabel)
-                views.setViewVisibility(R.id.tvWidgetPhoneLabel, View.VISIBLE)
-            } else {
-                views.setViewVisibility(R.id.tvWidgetPhoneLabel, View.GONE)
+            when {
+                ready && phoneResult is PhoneParseResult.Valid -> {
+                    val dotRes = if (phoneResult.carrier == EgyptianCarrier.VODAFONE) {
+                        R.drawable.ic_widget_dot_ready
+                    } else {
+                        R.drawable.ic_widget_dot_other
+                    }
+                    views.setImageViewResource(R.id.widgetStatusDot, dotRes)
+                    views.setTextViewText(
+                        R.id.tvWidgetStatus,
+                        context.getString(
+                            R.string.widget_status_compact_format,
+                            phoneResult.normalized.takeLast(4),
+                            draft.amountDigits
+                        )
+                    )
+                    setTextColorRes(context, views, R.id.tvWidgetStatus, R.color.text_primary)
+                    views.setImageViewResource(R.id.widgetBtnCopy, R.drawable.ic_widget_copy_ready)
+                }
+                phoneResult is PhoneParseResult.InvalidPrefix || phoneResult is PhoneParseResult.InvalidLength -> {
+                    views.setImageViewResource(R.id.widgetStatusDot, R.drawable.ic_widget_dot_ready)
+                    views.setTextViewText(R.id.tvWidgetStatus, context.getString(R.string.widget_status_invalid))
+                    setTextColorRes(context, views, R.id.tvWidgetStatus, R.color.error_text)
+                    views.setImageViewResource(R.id.widgetBtnCopy, R.drawable.ic_widget_copy_idle)
+                }
+                draft.phoneDigits.isNotEmpty() -> {
+                    val dotRes = if (phoneResult is PhoneParseResult.Valid && phoneResult.carrier != EgyptianCarrier.VODAFONE) {
+                        R.drawable.ic_widget_dot_other
+                    } else {
+                        R.drawable.ic_widget_dot_idle
+                    }
+                    views.setImageViewResource(R.id.widgetStatusDot, dotRes)
+                    views.setTextViewText(
+                        R.id.tvWidgetStatus,
+                        context.getString(R.string.phone_counter_format, draft.phoneDigits.length)
+                    )
+                    setTextColorRes(context, views, R.id.tvWidgetStatus, R.color.text_secondary)
+                    views.setImageViewResource(R.id.widgetBtnCopy, R.drawable.ic_widget_copy_idle)
+                }
+                else -> {
+                    views.setImageViewResource(R.id.widgetStatusDot, R.drawable.ic_widget_dot_idle)
+                    views.setTextViewText(R.id.tvWidgetStatus, context.getString(R.string.widget_status_brand))
+                    setTextColorRes(context, views, R.id.tvWidgetStatus, R.color.text_secondary)
+                    views.setImageViewResource(R.id.widgetBtnCopy, R.drawable.ic_widget_copy_idle)
+                }
             }
 
-            if (draft.phoneDigits.isNotEmpty()) {
-                views.setTextViewText(R.id.tvWidgetPhone, WidgetDraftReducer.formatPhoneDraft(draft.phoneDigits))
-                setTextColorRes(context, views, R.id.tvWidgetPhone, R.color.text_primary)
-            } else {
-                views.setTextViewText(R.id.tvWidgetPhone, context.getString(R.string.hint_phone))
-                setTextColorRes(context, views, R.id.tvWidgetPhone, R.color.text_hint)
-            }
-
-            if (draft.amountDigits.isNotEmpty()) {
-                views.setTextViewText(R.id.tvWidgetAmount, draft.amountDigits)
-                setTextColorRes(context, views, R.id.tvWidgetAmount, R.color.text_primary)
-            } else {
-                views.setTextViewText(R.id.tvWidgetAmount, context.getString(R.string.hint_amount))
-                setTextColorRes(context, views, R.id.tvWidgetAmount, R.color.text_hint)
-            }
-
             views.setOnClickPendingIntent(
-                R.id.widgetBoxPhone,
-                broadcastPendingIntent(context, REQ_SELECT_PHONE, ACTION_SELECT_PHONE)
-            )
-            views.setOnClickPendingIntent(
-                R.id.widgetBoxAmount,
-                broadcastPendingIntent(context, REQ_SELECT_AMOUNT, ACTION_SELECT_AMOUNT)
-            )
-        }
-
-        private fun bindActionBar(
-            context: Context,
-            views: RemoteViews,
-            draft: WidgetDraftState
-        ) {
-            views.setOnClickPendingIntent(
-                R.id.widgetBtnPaste,
-                widgetActionPendingIntent(context, REQ_PASTE, WidgetActionActivity.ACTION_WIDGET_PASTE)
-            )
-            views.setOnClickPendingIntent(
-                R.id.widgetBtnContacts,
-                widgetActionPendingIntent(context, REQ_CONTACTS, WidgetActionActivity.ACTION_WIDGET_PICK_CONTACT)
+                R.id.widgetBtnCopy,
+                widgetActionPendingIntent(context, REQ_COPY, WidgetActionActivity.ACTION_WIDGET_COPY)
             )
             views.setOnClickPendingIntent(
                 R.id.widgetBtnBalance,
                 widgetActionPendingIntent(context, REQ_BALANCE, WidgetActionActivity.ACTION_WIDGET_BALANCE)
-            )
-            views.setOnClickPendingIntent(
-                R.id.widgetBtnClear,
-                broadcastPendingIntent(context, REQ_CLEAR_ALL, ACTION_CLEAR_ALL)
             )
 
             val openAppIntent = Intent(context, MainActivity::class.java).apply {
@@ -285,44 +264,95 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widgetBtnOpenApp, openAppPending)
         }
 
-        private fun bindQuickStrip(
+        private fun bindDisplayBoxes(
             context: Context,
             views: RemoteViews,
-            draft: WidgetDraftState,
-            favorites: List<SavedContact>
+            draft: WidgetDraftState
         ) {
-            val showFavorites = draft.activeField == WidgetField.PHONE && favorites.isNotEmpty()
-            if (showFavorites) {
-                for (index in QUICK_SLOT_IDS.indices) {
-                    val slotId = QUICK_SLOT_IDS[index]
-                    if (index < favorites.size) {
-                        val fav = favorites[index]
-                        views.setViewVisibility(slotId, View.VISIBLE)
-                        views.setTextViewText(slotId, displayChipTitle(fav))
-                        views.setInt(slotId, "setBackgroundResource", R.drawable.bg_widget_chip)
-                        setTextColorRes(context, views, slotId, R.color.text_primary)
-                        val favIntent = Intent(context, QuickTransferWidgetProvider::class.java).apply {
-                            action = ACTION_SELECT_FAV
-                            putExtra(EXTRA_FAV_NUMBER, fav.number)
-                            putExtra(EXTRA_FAV_LABEL, fav.label)
-                        }
-                        val pending = PendingIntent.getBroadcast(
-                            context,
-                            REQ_FAV_BASE + index,
-                            favIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-                        views.setOnClickPendingIntent(slotId, pending)
-                    } else {
-                        views.setViewVisibility(slotId, View.GONE)
-                    }
-                }
+            val phoneActive = draft.activeField == WidgetField.PHONE
+            views.setInt(
+                R.id.widgetBoxPhone,
+                "setBackgroundResource",
+                if (phoneActive) R.drawable.bg_widget_field_active else R.drawable.bg_widget_field
+            )
+            views.setInt(
+                R.id.widgetBoxAmount,
+                "setBackgroundResource",
+                if (!phoneActive) R.drawable.bg_widget_pill_active else R.drawable.bg_widget_pill
+            )
+
+            if (draft.phoneLabel.isNotBlank()) {
+                views.setTextViewText(R.id.tvWidgetPhoneLabel, draft.phoneLabel)
+                views.setViewVisibility(R.id.widgetPhoneLabelRow, View.VISIBLE)
             } else {
+                views.setViewVisibility(R.id.widgetPhoneLabelRow, View.GONE)
+            }
+
+            if (draft.phoneDigits.isNotEmpty()) {
+                views.setTextViewText(R.id.tvWidgetPhone, WidgetDraftReducer.formatPhoneDraft(draft.phoneDigits))
+                setTextColorRes(context, views, R.id.tvWidgetPhone, R.color.text_primary)
+                views.setViewVisibility(R.id.widgetBtnClearPhone, View.VISIBLE)
+            } else {
+                views.setTextViewText(R.id.tvWidgetPhone, context.getString(R.string.hint_phone))
+                setTextColorRes(context, views, R.id.tvWidgetPhone, R.color.text_hint)
+                views.setViewVisibility(R.id.widgetBtnClearPhone, View.GONE)
+            }
+
+            if (draft.amountDigits.isNotEmpty()) {
+                views.setTextViewText(R.id.tvWidgetAmount, draft.amountDigits)
+                setTextColorRes(context, views, R.id.tvWidgetAmount, R.color.text_primary)
+            } else {
+                views.setTextViewText(R.id.tvWidgetAmount, context.getString(R.string.hint_amount))
+                setTextColorRes(context, views, R.id.tvWidgetAmount, R.color.text_hint)
+            }
+
+            views.setOnClickPendingIntent(
+                R.id.widgetBoxPhone,
+                broadcastPendingIntent(context, REQ_SELECT_PHONE, ACTION_SELECT_PHONE)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widgetBoxAmount,
+                broadcastPendingIntent(context, REQ_SELECT_AMOUNT, ACTION_SELECT_AMOUNT)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widgetBtnEditPhone,
+                widgetActionPendingIntent(context, REQ_EDIT, WidgetActionActivity.ACTION_WIDGET_EDIT)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widgetBtnClearPhone,
+                broadcastPendingIntent(context, REQ_CLEAR_PHONE, ACTION_CLEAR_PHONE)
+            )
+        }
+
+        private fun bindContextStrip(
+            context: Context,
+            views: RemoteViews,
+            draft: WidgetDraftState
+        ) {
+            if (draft.activeField == WidgetField.PHONE) {
+                views.setViewVisibility(R.id.widgetStripPhoneActions, View.VISIBLE)
+                views.setViewVisibility(R.id.widgetStripQuickAmounts, View.GONE)
+
+                views.setOnClickPendingIntent(
+                    R.id.widgetBtnPaste,
+                    widgetActionPendingIntent(context, REQ_PASTE, WidgetActionActivity.ACTION_WIDGET_PASTE)
+                )
+                views.setOnClickPendingIntent(
+                    R.id.widgetBtnContacts,
+                    widgetActionPendingIntent(context, REQ_CONTACTS, WidgetActionActivity.ACTION_WIDGET_PICK_CONTACT)
+                )
+                views.setOnClickPendingIntent(
+                    R.id.widgetBtnFavorites,
+                    widgetActionPendingIntent(context, REQ_FAVORITES, WidgetActionActivity.ACTION_WIDGET_FAVORITES)
+                )
+            } else {
+                views.setViewVisibility(R.id.widgetStripPhoneActions, View.GONE)
+                views.setViewVisibility(R.id.widgetStripQuickAmounts, View.VISIBLE)
+
                 for (index in QUICK_SLOT_IDS.indices) {
                     val slotId = QUICK_SLOT_IDS[index]
                     val amount = QUICK_AMOUNTS[index]
                     val selected = draft.amountDigits == amount
-                    views.setViewVisibility(slotId, View.VISIBLE)
                     views.setTextViewText(slotId, amount)
                     views.setInt(
                         slotId,
@@ -432,11 +462,6 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             @ColorRes colorRes: Int
         ) {
             views.setTextColor(viewId, ContextCompat.getColor(context, colorRes))
-        }
-
-        private fun displayChipTitle(fav: SavedContact): String {
-            if (fav.label.isNotBlank()) return fav.label
-            return "\u200E.." + fav.number.takeLast(4)
         }
     }
 }

@@ -29,10 +29,24 @@
     <string name="cd_clear_recents">مسح الأخيرة</string>
     <string name="cd_remove_recent">حذف من الأخيرة</string>
     <string name="cd_clear_widget">مسح المسودة</string>
+    <string name="cd_clear_phone">مسح الرقم فقط</string>
+    <string name="cd_edit_phone">تعديل الرقم</string>
+    <string name="cd_favorites_picker">المفضلة والأخيرة</string>
+    <string name="cd_copy_code">نسخ الكود</string>
     <string name="cd_open_app">فتح التطبيق</string>
     <string name="cd_backspace">حذف رقم</string>
     <string name="cd_widget_phone_box">خانة رقم المحفظة</string>
     <string name="cd_widget_amount_box">خانة المبلغ</string>
+    <string name="widget_chip_paste">لصق</string>
+    <string name="widget_chip_contacts">جهات</string>
+    <string name="widget_status_brand">Fast Cash</string>
+    <string name="widget_status_invalid">رقم غير صحيح</string>
+    <string name="widget_status_compact_format">&#x2066;*9*7*…%1$s*%2$s#&#x2069;</string>
+    <string name="widget_picker_title">المفضلة والأخيرة</string>
+    <string name="widget_picker_favorites">المفضلة</string>
+    <string name="widget_picker_recents">الأخيرة</string>
+    <string name="widget_picker_empty">لا توجد أرقام محفوظة بعد</string>
+    <string name="widget_edit_title">تعديل الرقم</string>
     <string name="cd_last_amount_format">تعبئة المبلغ السابق %1$s جنيه</string>
 
     <string name="carrier_vodafone">فودافون</string>

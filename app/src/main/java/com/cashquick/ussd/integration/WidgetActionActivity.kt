@@ -9,9 +9,20 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import com.cashquick.ussd.R
 import com.cashquick.ussd.analytics.PostHogClient
 import com.cashquick.ussd.data.ContactsStore
@@ -21,6 +32,7 @@ import com.cashquick.ussd.domain.ContactsStateReducer
 import com.cashquick.ussd.domain.EgyptianCarrier
 import com.cashquick.ussd.domain.EgyptianPhoneParser
 import com.cashquick.ussd.domain.PhoneParseResult
+import com.cashquick.ussd.domain.SavedContact
 import com.cashquick.ussd.domain.UssdCodeBuilder
 import com.cashquick.ussd.domain.WidgetDraftReducer
 import com.cashquick.ussd.domain.WidgetField
@@ -69,11 +81,17 @@ class WidgetActionActivity : AppCompatActivity() {
                 handleDialAction()
                 finishSilently()
             }
+            ACTION_WIDGET_COPY -> {
+                handleCopyAction()
+                finishSilently()
+            }
             ACTION_WIDGET_BALANCE -> {
                 PostHogClient.track(this, "balance_checked", mapOf("source" to "widget"))
                 dialOrCopyFallback(UssdCodeBuilder.buildBalanceCode())
                 finishSilently()
             }
+            ACTION_WIDGET_FAVORITES -> showFavoritesPickerOverlay()
+            ACTION_WIDGET_EDIT -> showPhoneEditOverlay()
             else -> finishSilently()
         }
     }
@@ -162,37 +180,184 @@ class WidgetActionActivity : AppCompatActivity() {
         }
     }
 
+    private fun showFavoritesPickerOverlay() {
+        setContentView(R.layout.dialog_widget_favorites)
+        findViewById<View>(R.id.overlayBackdrop).setOnClickListener { finishSilently() }
+        findViewById<View>(R.id.btnClosePicker).setOnClickListener { finishSilently() }
+
+        val container = findViewById<LinearLayout>(R.id.pickerListContainer)
+        val emptyView = findViewById<TextView>(R.id.tvPickerEmpty)
+        val contacts = ContactsStore(this).load()
+
+        if (contacts.favorites.isEmpty() && contacts.recents.isEmpty()) {
+            emptyView.visibility = View.VISIBLE
+            return
+        }
+
+        if (contacts.favorites.isNotEmpty()) {
+            container.addView(buildSectionLabel(R.string.widget_picker_favorites))
+            for (fav in contacts.favorites) {
+                container.addView(buildPickerRow(container, fav, showAmountPill = false))
+            }
+        }
+
+        if (contacts.recents.isNotEmpty()) {
+            val header = buildSectionLabel(R.string.widget_picker_recents)
+            if (contacts.favorites.isNotEmpty()) {
+                (header.layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+            }
+            container.addView(header)
+            for (rec in contacts.recents) {
+                container.addView(buildPickerRow(container, rec, showAmountPill = true))
+            }
+        }
+    }
+
+    private fun buildSectionLabel(titleRes: Int): TextView {
+        val label = TextView(this).apply {
+            text = getString(titleRes)
+            setTextColor(ContextCompat.getColor(this@WidgetActionActivity, R.color.text_secondary))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = ResourcesCompat.getFont(this@WidgetActionActivity, R.font.ibm_plex_sans_arabic_bold)
+            gravity = Gravity.START
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = dp(6)
+            }
+        }
+        return label
+    }
+
+    private fun buildPickerRow(container: LinearLayout, contact: SavedContact, showAmountPill: Boolean): View {
+        val row = layoutInflater.inflate(R.layout.item_widget_picker_row, container, false)
+        val dot = row.findViewById<ImageView>(R.id.ivCarrierDot)
+        val nameView = row.findViewById<TextView>(R.id.tvPickerName)
+        val numberView = row.findViewById<TextView>(R.id.tvPickerNumber)
+        val amountPill = row.findViewById<TextView>(R.id.btnPickerAmountPill)
+
+        val parsed = EgyptianPhoneParser.parse(contact.number)
+        dot.setImageResource(
+            if (parsed is PhoneParseResult.Valid && parsed.carrier != EgyptianCarrier.VODAFONE) {
+                R.drawable.ic_widget_dot_other
+            } else {
+                R.drawable.ic_widget_dot_ready
+            }
+        )
+
+        val formatted = WidgetDraftReducer.formatPhoneDraft(contact.number)
+        if (contact.label.isNotBlank()) {
+            nameView.text = contact.label
+            numberView.text = formatted
+            numberView.visibility = View.VISIBLE
+        } else {
+            nameView.text = formatted
+            nameView.textDirection = View.TEXT_DIRECTION_LTR
+            numberView.visibility = View.GONE
+        }
+
+        row.setOnClickListener {
+            WidgetDraftStore(this).update { current ->
+                WidgetDraftReducer.applyRecent(current, contact.number, contact.label, amount = null)
+            }
+            QuickTransferWidgetProvider.refreshAll(this)
+            finishSilently()
+        }
+
+        val lastAmount = contact.lastAmount
+        if (showAmountPill && !lastAmount.isNullOrBlank()) {
+            amountPill.visibility = View.VISIBLE
+            amountPill.text = lastAmount
+            amountPill.contentDescription = getString(R.string.cd_last_amount_format, lastAmount)
+            amountPill.setOnClickListener {
+                WidgetDraftStore(this).update { current ->
+                    WidgetDraftReducer.applyRecent(current, contact.number, contact.label, amount = lastAmount)
+                }
+                QuickTransferWidgetProvider.refreshAll(this)
+                finishSilently()
+            }
+        } else {
+            amountPill.visibility = View.GONE
+        }
+
+        return row
+    }
+
+    private fun showPhoneEditOverlay() {
+        setContentView(R.layout.dialog_widget_edit)
+        val editText = findViewById<EditText>(R.id.etWidgetPhoneEdit)
+        val draft = WidgetDraftStore(this).load()
+        editText.setText(draft.phoneDigits)
+        editText.setSelection(editText.text.length)
+
+        val commitEdit = {
+            hideKeyboard(editText)
+            val raw = editText.text?.toString().orEmpty()
+            val candidate = EgyptianPhoneParser.extractFromText(raw)
+                ?: EgyptianPhoneParser.normalizeDirect(raw)
+            val parsed = EgyptianPhoneParser.parse(candidate)
+            val resolvedLabel = if (parsed is PhoneParseResult.Valid) {
+                if (parsed.normalized == draft.phoneDigits && draft.phoneLabel.isNotBlank()) {
+                    draft.phoneLabel
+                } else {
+                    ContactsStateReducer.findLabel(ContactsStore(this).load(), parsed.normalized)
+                }
+            } else {
+                ""
+            }
+            WidgetDraftStore(this).update { current ->
+                WidgetDraftReducer.applyEditedPhone(current, raw, resolvedLabel)
+            }
+            QuickTransferWidgetProvider.refreshAll(this)
+            finishSilently()
+        }
+
+        findViewById<View>(R.id.overlayBackdrop).setOnClickListener {
+            hideKeyboard(editText)
+            finishSilently()
+        }
+        findViewById<View>(R.id.btnCancelEdit).setOnClickListener {
+            hideKeyboard(editText)
+            finishSilently()
+        }
+        findViewById<View>(R.id.btnSaveEdit).setOnClickListener { commitEdit() }
+        editText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                commitEdit()
+                true
+            } else {
+                false
+            }
+        }
+
+        editText.post {
+            editText.requestFocus()
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun hideKeyboard(view: View) {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
+    private fun handleCopyAction() {
+        val validated = validateDraftForUssd() ?: return
+        val code = UssdCodeBuilder.buildTransferCode(validated.first.normalized, validated.second.normalized)
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(ClipData.newPlainText("USSD", code))
+        showToast(getString(R.string.toast_copied, code))
+    }
+
     private fun handleDialAction() {
+        val validated = validateDraftForUssd() ?: return
+        val phoneResult = validated.first
+        val amountResult = validated.second
+
         val draftStore = WidgetDraftStore(this)
         val draft = draftStore.load()
-
-        val phoneResult = EgyptianPhoneParser.parse(draft.phoneDigits)
-        if (phoneResult !is PhoneParseResult.Valid) {
-            draftStore.update { WidgetDraftReducer.selectField(it, WidgetField.PHONE) }
-            QuickTransferWidgetProvider.refreshAll(this)
-            val errRes = when (phoneResult) {
-                PhoneParseResult.Empty -> R.string.err_phone_empty
-                is PhoneParseResult.InvalidPrefix -> R.string.err_phone_prefix
-                is PhoneParseResult.Incomplete, is PhoneParseResult.InvalidLength -> R.string.err_phone_length
-                is PhoneParseResult.Valid -> R.string.err_phone_empty
-            }
-            showToast(getString(errRes))
-            return
-        }
-
-        val amountResult = UssdCodeBuilder.validateAmount(draft.amountDigits)
-        if (amountResult !is AmountResult.Valid) {
-            draftStore.update { WidgetDraftReducer.selectField(it, WidgetField.AMOUNT) }
-            QuickTransferWidgetProvider.refreshAll(this)
-            val errRes = when (amountResult) {
-                AmountResult.Empty -> R.string.err_amount_empty
-                AmountResult.InvalidZero -> R.string.err_amount_zero
-                is AmountResult.Valid -> R.string.err_amount_empty
-            }
-            showToast(getString(errRes))
-            return
-        }
-
         val code = UssdCodeBuilder.buildTransferCode(phoneResult.normalized, amountResult.normalized)
         val contactsStore = ContactsStore(this)
         val previousFavorites = contactsStore.load().favorites
@@ -218,6 +383,40 @@ class WidgetActionActivity : AppCompatActivity() {
         dialOrCopyFallback(code)
     }
 
+    private fun validateDraftForUssd(): Pair<PhoneParseResult.Valid, AmountResult.Valid>? {
+        val draftStore = WidgetDraftStore(this)
+        val draft = draftStore.load()
+
+        val phoneResult = EgyptianPhoneParser.parse(draft.phoneDigits)
+        if (phoneResult !is PhoneParseResult.Valid) {
+            draftStore.update { WidgetDraftReducer.selectField(it, WidgetField.PHONE) }
+            QuickTransferWidgetProvider.refreshAll(this)
+            val errRes = when (phoneResult) {
+                PhoneParseResult.Empty -> R.string.err_phone_empty
+                is PhoneParseResult.InvalidPrefix -> R.string.err_phone_prefix
+                is PhoneParseResult.Incomplete, is PhoneParseResult.InvalidLength -> R.string.err_phone_length
+                is PhoneParseResult.Valid -> R.string.err_phone_empty
+            }
+            showToast(getString(errRes))
+            return null
+        }
+
+        val amountResult = UssdCodeBuilder.validateAmount(draft.amountDigits)
+        if (amountResult !is AmountResult.Valid) {
+            draftStore.update { WidgetDraftReducer.selectField(it, WidgetField.AMOUNT) }
+            QuickTransferWidgetProvider.refreshAll(this)
+            val errRes = when (amountResult) {
+                AmountResult.Empty -> R.string.err_amount_empty
+                AmountResult.InvalidZero -> R.string.err_amount_zero
+                is AmountResult.Valid -> R.string.err_amount_empty
+            }
+            showToast(getString(errRes))
+            return null
+        }
+
+        return phoneResult to amountResult
+    }
+
     private fun dialOrCopyFallback(ussdCode: String) {
         val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse(UssdCodeBuilder.toDialUriString(ussdCode))).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -230,6 +429,9 @@ class WidgetActionActivity : AppCompatActivity() {
             showToast(getString(R.string.toast_no_dialer_copied))
         }
     }
+
+    private fun dp(value: Int): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
     private fun suppressOpenTransition() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -259,7 +461,10 @@ class WidgetActionActivity : AppCompatActivity() {
         const val ACTION_WIDGET_PASTE = "com.cashquick.ussd.ACTION_WIDGET_PASTE"
         const val ACTION_WIDGET_PICK_CONTACT = "com.cashquick.ussd.ACTION_WIDGET_PICK_CONTACT"
         const val ACTION_WIDGET_DIAL = "com.cashquick.ussd.ACTION_WIDGET_DIAL"
+        const val ACTION_WIDGET_COPY = "com.cashquick.ussd.ACTION_WIDGET_COPY"
         const val ACTION_WIDGET_BALANCE = "com.cashquick.ussd.ACTION_WIDGET_BALANCE"
+        const val ACTION_WIDGET_FAVORITES = "com.cashquick.ussd.ACTION_WIDGET_FAVORITES"
+        const val ACTION_WIDGET_EDIT = "com.cashquick.ussd.ACTION_WIDGET_EDIT"
         private const val PASTE_FOCUS_TIMEOUT_MS = 600L
     }
 }

@@ -88,10 +88,13 @@
       --brand-soft-stroke: rgba(255, 96, 102, 0.44);
       --brand-idle-icon: #B8656A;
 
-      /* Readiness LED */
+      /* Readiness LED & Secondary Accents */
       --led-ready: #FF595E;
       --led-ready-glow: rgba(255, 89, 94, 0.55);
       --led-idle: rgba(255, 240, 242, 0.24);
+      --star-accent: #FBBF24;
+      --dot-other: #818CF8;
+      --overlay-dim: rgba(6, 4, 5, 0.68);
 
       /* Typography Inks (all verified >= 4.5:1 WCAG AA including cleared placeholders) */
       --ink: #F7F3F4;
@@ -206,6 +209,9 @@
         --led-ready: #D20D16;
         --led-ready-glow: rgba(210, 13, 22, 0.32);
         --led-idle: rgba(24, 16, 18, 0.22);
+        --star-accent: #D97706;
+        --dot-other: #4F46E5;
+        --overlay-dim: rgba(22, 17, 18, 0.42);
 
         --ink: #161112;
         --ink-secondary: #4D4447;
@@ -624,70 +630,190 @@
       pointer-events: none;
     }
 
-    /* Row 1: Recessed Display Wells — Phone (Left, 1.65fr) + Amount (Right, 1fr) */
-    .w-display {
-      display: grid;
-      grid-template-columns: 1.65fr 1fr;
+    /* Row 1: Quiet Status Header & Secondary Utility Icons */
+    .w-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      direction: ltr;
+      height: 28px;
+      padding-inline: 2px 0;
+      direction: rtl;
     }
 
-    .w-field {
-      height: 54px;
+    .w-hdr-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       min-width: 0;
-      border-radius: 13px;
-      background: var(--well-bg);
-      border: 1.5px solid var(--stroke);
-      box-shadow: var(--well-shadow);
-      padding: 0 13px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 1px;
+    }
+
+    .w-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--led-idle);
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-ui);
+    }
+
+    .w-status-dot.is-ready {
+      background: var(--led-ready);
+      box-shadow: 0 0 8px var(--led-ready-glow);
+    }
+
+    .w-status-dot.is-other {
+      background: var(--dot-other);
+    }
+
+    .w-status-dot.is-error {
+      background: var(--brand-accent);
+    }
+
+    .w-status-text {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w-status-text.is-ready {
+      color: var(--ink);
+    }
+
+    .w-status-text.is-error {
+      color: var(--brand-accent);
+    }
+
+    .w-hdr-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .w-ghost-btn {
+      width: 30px;
+      height: 28px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
       cursor: pointer;
       touch-action: manipulation;
-      font-family: inherit;
-      color: var(--ink);
-      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui);
+      transition: background-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
     }
 
+    .w-ghost-btn.is-ready {
+      color: var(--brand-accent);
+    }
+
     @media (hover: hover) and (pointer: fine) {
-      .w-field:not(.is-active):hover {
+      .w-ghost-btn:hover {
+        background: var(--pill-hover);
+        color: var(--ink);
+      }
+
+      .w-ghost-btn.is-ready:hover {
+        color: var(--brand-accent);
+      }
+    }
+
+    .w-ghost-btn:active {
+      transform: scale(0.94);
+    }
+
+    .w-ghost-btn svg {
+      width: 15.5px;
+      height: 15.5px;
+    }
+
+    /* Row 2: Full-Width Phone Display Card (Contact Stacked Above Digits) */
+    .w-phone-card {
+      height: 60px;
+      min-width: 0;
+      border-radius: 14px;
+      background: var(--well-bg);
+      border: 1.5px solid var(--stroke);
+      box-shadow: var(--well-shadow);
+      padding-inline: 13px 6px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      direction: rtl;
+      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .w-phone-card:not(.is-active):hover {
         border-color: var(--stroke-strong);
       }
     }
 
-    .w-field.is-active {
+    .w-phone-card.is-active {
       background: var(--brand-soft);
       border-color: var(--brand-soft-stroke);
       box-shadow: var(--well-active-shadow);
     }
 
-    .w-field-phone {
-      direction: rtl;
+    .w-phone-hit {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
       align-items: flex-start;
-      padding-block: 4px;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: start;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .w-field-amount {
+    .w-label-row {
+      display: inline-flex;
       align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      color: var(--brand-accent);
+    }
+
+    .w-label-row svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
     }
 
     .w-label {
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 700;
       color: var(--brand-accent);
       line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .w-phone-val {
       direction: ltr;
-      font-size: 14.5px;
+      font-size: 19px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.01em;
-      line-height: 1.25;
+      letter-spacing: 0.015em;
+      line-height: 1.2;
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
@@ -695,85 +821,224 @@
       max-width: 100%;
     }
 
-    .w-amount-val {
-      direction: ltr;
-      font-size: 18px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-      color: var(--ink);
+    .w-inline-action {
+      width: 32px;
+      height: 38px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: background-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .w-inline-action:hover {
+        background: var(--pill-hover);
+        color: var(--ink);
+      }
+    }
+
+    .w-inline-action:active {
+      transform: scale(0.93);
+    }
+
+    .w-inline-action svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .w-clear-ring {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      background: var(--chassis-top);
+      border: 1px solid var(--stroke-strong);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .w-clear-ring svg {
+      width: 10px;
+      height: 10px;
     }
 
     .is-placeholder {
       color: var(--ink-hint);
     }
 
-    /* Row 2: 5 Utility Keys (RTL: Paste -> Contacts -> Clear -> Open -> Balance) */
-    .w-actions {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
+    /* Row 3: Amount Pill + Context Action Strip */
+    .w-context-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
       direction: rtl;
     }
 
-    .w-icon-btn {
-      height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+    .w-amt-pill {
+      flex: 0 0 88px;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--well-bg);
+      border: 1.5px solid var(--stroke);
+      box-shadow: var(--well-shadow);
+      color: var(--ink);
+      font-family: inherit;
+      padding-inline: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-amt-pill.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand-soft-stroke);
+      box-shadow: var(--well-active-shadow);
+    }
+
+    .w-amount-val {
+      direction: ltr;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w-unit {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .w-strip {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .w-strip[hidden] {
+      display: none;
+    }
+
+    .w-chip-action {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-soft-stroke);
+      color: var(--brand-accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding-inline: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-chip-action.is-contacts {
+      flex: 1.1;
+    }
+
+    .w-chip-action svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .w-chip-star {
+      flex: 0 0 40px;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--pill-bg);
       border: 1px solid var(--key-stroke);
       box-shadow: var(--key-shadow);
-      color: var(--ink-secondary);
+      color: var(--star-accent);
       display: grid;
       place-items: center;
       cursor: pointer;
       touch-action: manipulation;
-      transition: border-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
+      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
     }
 
+    .w-chip-star svg {
+      width: 15px;
+      height: 15px;
+    }
+
     @media (hover: hover) and (pointer: fine) {
-      .w-icon-btn:hover {
-        background: linear-gradient(180deg, var(--key-hover-top) 0%, var(--key-hover-bottom) 100%);
+      .w-chip-action:hover {
+        border-color: var(--brand-accent);
+      }
+
+      .w-chip-star:hover {
+        background: var(--pill-hover);
         border-color: var(--stroke-strong);
-        color: var(--ink);
       }
     }
 
-    .w-icon-btn:active,
-    .w-icon-btn.is-pressed {
-      background: var(--key-active);
-      box-shadow: var(--key-pressed-shadow);
+    .w-chip-action:active,
+    .w-chip-action.is-pressed,
+    .w-chip-star:active,
+    .w-chip-star.is-pressed {
       transform: translateY(1px) scale(0.96);
     }
 
-    .w-icon-btn svg {
-      width: 17px;
-      height: 17px;
-    }
-
-    /* Row 3: Quick Amount Pills (RTL: 100 -> 1000) */
-    .w-pills {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      direction: rtl;
+    .w-pills-inline {
+      gap: 4px;
     }
 
     .w-pill {
-      height: 36px;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
       border-radius: 999px;
       background: var(--pill-bg);
       border: 1px solid var(--key-stroke);
       box-shadow: var(--key-shadow);
       color: var(--ink-secondary);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      padding-inline: 2px;
       cursor: pointer;
       touch-action: manipulation;
       transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .w-pill.is-wide {
+      flex: 1.22;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -793,6 +1058,191 @@
       border-color: var(--brand-soft-stroke);
       color: var(--brand-accent);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* In-Widget Translucent Overlays (Favorites/Recents Picker & Quick EditText) */
+    .w-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: inherit;
+      background: var(--overlay-dim);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      direction: rtl;
+    }
+
+    .w-overlay[hidden] {
+      display: none;
+    }
+
+    .w-modal {
+      width: 100%;
+      background: linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-bottom) 100%);
+      border: 1px solid var(--stroke-strong);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .w-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .w-modal-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .w-modal-title svg {
+      width: 15px;
+      height: 15px;
+      color: var(--star-accent);
+    }
+
+    .w-modal-close {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .w-picker-sec {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .w-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--stroke);
+      cursor: pointer;
+      text-align: start;
+      width: 100%;
+      font-family: inherit;
+      color: var(--ink);
+      transition: border-color 140ms var(--ease-ui);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .w-picker-row:hover {
+        border-color: var(--stroke-strong);
+      }
+    }
+
+    .w-picker-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .w-picker-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w-picker-num {
+      direction: ltr;
+      text-align: start;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .w-picker-amt {
+      flex-shrink: 0;
+      height: 28px;
+      padding-inline: 10px;
+      border-radius: 999px;
+      border: 1px solid var(--brand-soft-stroke);
+      background: var(--brand-soft);
+      color: var(--brand-accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .w-edit-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--brand-soft-stroke);
+      background: var(--well-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding-inline: 13px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    .w-edit-input:focus {
+      border-color: var(--brand-accent);
+    }
+
+    .w-edit-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .w-edit-save,
+    .w-edit-cancel {
+      height: 40px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .w-edit-save {
+      border: 1px solid var(--cta-border);
+      background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bottom) 100%);
+      color: #FFFFFF;
+    }
+
+    .w-edit-cancel {
+      border: 1px solid var(--stroke);
+      background: var(--well-bg);
+      color: var(--ink-secondary);
     }
 
     /* Rows 4-7: Tactile LTR 3x4 Numeric Keypad */
@@ -1049,10 +1499,19 @@
     }
 
     /* Crisp Keyboard Focus States */
-    .w-field:focus-visible,
-    .w-icon-btn:focus-visible,
+    .w-ghost-btn:focus-visible,
+    .w-phone-hit:focus-visible,
+    .w-inline-action:focus-visible,
+    .w-amt-pill:focus-visible,
+    .w-chip-action:focus-visible,
+    .w-chip-star:focus-visible,
     .w-pill:focus-visible,
-    .w-key:focus-visible {
+    .w-key:focus-visible,
+    .w-picker-row:focus-visible,
+    .w-picker-amt:focus-visible,
+    .w-modal-close:focus-visible,
+    .w-edit-save:focus-visible,
+    .w-edit-cancel:focus-visible {
       outline: 2px solid var(--brand-accent);
       outline-offset: 2px;
     }
@@ -1077,10 +1536,16 @@
       .download-btn,
       .download-btn svg,
       .stage-glow,
-      .w-field,
-      .w-icon-btn,
+      .w-ghost-btn,
+      .w-status-dot,
+      .w-phone-card,
+      .w-inline-action,
+      .w-amt-pill,
+      .w-chip-action,
+      .w-chip-star,
       .w-pill,
       .w-key,
+      .w-picker-row,
       .status-led,
       .live-code,
       .dev-link,
@@ -1091,8 +1556,13 @@
       .download-btn:hover,
       .download-btn:hover svg,
       .download-btn:active,
-      .w-icon-btn:active,
-      .w-icon-btn.is-pressed,
+      .w-ghost-btn:active,
+      .w-inline-action:active,
+      .w-amt-pill:active,
+      .w-chip-action:active,
+      .w-chip-action.is-pressed,
+      .w-chip-star:active,
+      .w-chip-star.is-pressed,
       .w-pill:active,
       .w-key:active,
       .w-key.is-pressed,
@@ -1181,16 +1651,16 @@
         gap: 7px;
       }
 
-      .w-field {
-        height: 50px;
+      .w-phone-card {
+        height: 56px;
       }
 
-      .w-icon-btn {
-        height: 42px;
+      .w-phone-val {
+        font-size: 17.5px;
       }
 
-      .w-pill {
-        height: 38px;
+      .w-context-row {
+        height: 40px;
       }
 
       .w-key {
@@ -1301,7 +1771,7 @@
               <span class="fact-sep" aria-hidden="true"></span>
               <span>بدون صلاحيات</span>
               <span class="fact-sep" aria-hidden="true"></span>
-              <span class="ltr" translate="no">1.1&nbsp;MB</span>
+              <span class="ltr" translate="no">1.2&nbsp;MB</span>
             </div>
           </div>
         </div>
@@ -1310,57 +1780,97 @@
           <div class="stage-glow" aria-hidden="true"></div>
 
           <div class="widget" role="group" aria-label="معاينة تفاعلية لويدجت Fast Cash">
-            <!-- Row 1: Phone (Left) + Amount (Right) -->
-            <div class="w-display">
-              <button type="button" class="w-field w-field-phone" id="boxPhone" aria-label="خانة الرقم" aria-pressed="false">
-                <span class="w-label" id="wLabel">أحمد</span>
+            <!-- Row 1: Quiet Status Header & Secondary Utility Icons -->
+            <div class="w-hdr">
+              <div class="w-hdr-status">
+                <span class="w-status-dot is-ready" id="wStatusDot" aria-hidden="true"></span>
+                <span class="w-status-text is-ready" id="wStatusText" translate="no">*9*7*…5945*200#</span>
+              </div>
+              <div class="w-hdr-actions">
+                <button type="button" class="w-ghost-btn is-ready" id="btnCopy" aria-label="نسخ الكود">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="8" y="9" width="12" height="12" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2" />
+                  </svg>
+                </button>
+                <button type="button" class="w-ghost-btn" id="btnBalance" aria-label="استعلام الرصيد">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2" />
+                    <path d="M21 11.5h-4a2 2 0 0 0 0 4h4" />
+                  </svg>
+                </button>
+                <button type="button" class="w-ghost-btn" id="btnOpen" aria-label="فتح التطبيق">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+                    <path d="M15 4h5v5M10 14L20 4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2: Full-Width Phone Display Card (Contact Stacked Above Digits) -->
+            <div class="w-phone-card is-active" id="boxPhone" role="group" aria-label="خانة رقم المحفظة">
+              <button type="button" class="w-phone-hit" id="btnFocusPhone" aria-pressed="true">
+                <span class="w-label-row" id="wLabelRow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4" />
+                    <path d="M4 20c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5" />
+                  </svg>
+                  <span class="w-label" id="wLabel">أحمد</span>
+                </span>
                 <span class="w-phone-val" id="wPhone">010 6057 5945</span>
               </button>
-              <button type="button" class="w-field w-field-amount is-active" id="boxAmount" aria-label="خانة المبلغ" aria-pressed="true">
+              <button type="button" class="w-inline-action" id="btnEditPhone" aria-label="تعديل الرقم">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M15.8 4.2c1.4-1.4 5.4 2.6 4 4L8.2 19.8 3.5 20.5 4.2 15.8Z" />
+                </svg>
+              </button>
+              <button type="button" class="w-inline-action" id="btnClearPhone" aria-label="مسح الرقم فقط">
+                <span class="w-clear-ring" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                    <path d="M7 7l10 10M17 7L7 17" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <!-- Row 3: Amount Pill + Context Actions (Paste/Contacts/Star on PHONE, Quick Amounts on AMOUNT) -->
+            <div class="w-context-row">
+              <button type="button" class="w-amt-pill" id="boxAmount" aria-pressed="false">
                 <span class="w-amount-val" id="wAmount">200</span>
+                <span class="w-unit">ج.م</span>
               </button>
-            </div>
 
-            <!-- Row 2: 5 Icon Actions (RTL: Paste, Contacts, Clear, Open, Balance) -->
-            <div class="w-actions">
-              <button type="button" class="w-icon-btn" id="btnSamplePaste" aria-label="لصق رقم">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 3h6a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
-                  <path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2" />
-                  <path d="M9 11h6M9 15h4" />
-                </svg>
-              </button>
-              <button type="button" class="w-icon-btn" id="btnSampleContact" aria-label="جهات الاتصال">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="7" r="4" />
-                  <path d="M4 20c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5" />
-                </svg>
-              </button>
-              <button type="button" class="w-icon-btn" id="btnClear" aria-label="مسح">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 7l10 10M17 7L7 17" />
-                </svg>
-              </button>
-              <button type="button" class="w-icon-btn" id="btnOpen" aria-label="فتح التطبيق">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
-                  <path d="M15 4h5v5M10 14L20 4" />
-                </svg>
-              </button>
-              <button type="button" class="w-icon-btn" id="btnBalance" aria-label="استعلام الرصيد">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2" />
-                  <path d="M21 11.5h-4a2 2 0 0 0 0 4h4" />
-                </svg>
-              </button>
-            </div>
+              <div class="w-strip" id="stripPhoneActions">
+                <button type="button" class="w-chip-action" id="btnSamplePaste">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 3h6a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+                    <path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2" />
+                    <path d="M9 11h6M9 15h4" />
+                  </svg>
+                  <span>لصق</span>
+                </button>
+                <button type="button" class="w-chip-action is-contacts" id="btnSampleContact">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4" />
+                    <path d="M4 20c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5" />
+                  </svg>
+                  <span>جهات</span>
+                </button>
+                <button type="button" class="w-chip-star" id="btnFavorites" aria-label="المفضلة والأخيرة">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3l2.78 5.63L21 9.54l-4.5 4.38 1.06 6.19L12 17.19l-5.56 2.92 1.06-6.19L3 9.54l6.22-.91Z" />
+                  </svg>
+                </button>
+              </div>
 
-            <!-- Row 3: Quick Amount Pills -->
-            <div class="w-pills">
-              <button type="button" class="w-pill" data-amt="100" aria-pressed="false">100</button>
-              <button type="button" class="w-pill is-selected" data-amt="200" aria-pressed="true">200</button>
-              <button type="button" class="w-pill" data-amt="500" aria-pressed="false">500</button>
-              <button type="button" class="w-pill" data-amt="1000" aria-pressed="false">1000</button>
+              <div class="w-strip w-pills-inline" id="stripQuickAmounts" hidden>
+                <button type="button" class="w-pill" data-amt="100" aria-pressed="false">100</button>
+                <button type="button" class="w-pill is-selected" data-amt="200" aria-pressed="true">200</button>
+                <button type="button" class="w-pill" data-amt="500" aria-pressed="false">500</button>
+                <button type="button" class="w-pill is-wide" data-amt="1000" aria-pressed="false">1000</button>
+              </div>
             </div>
 
             <!-- Rows 4-7: Numeric Keypad (LTR) -->
@@ -1386,6 +1896,74 @@
                   <path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
                 </svg>
               </button>
+            </div>
+
+            <!-- In-Widget Favorites & Recents Picker Overlay -->
+            <div class="w-overlay" id="pickerOverlay" hidden role="dialog" aria-modal="true" aria-label="المفضلة والأخيرة">
+              <div class="w-modal">
+                <div class="w-modal-head">
+                  <span class="w-modal-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 3l2.78 5.63L21 9.54l-4.5 4.38 1.06 6.19L12 17.19l-5.56 2.92 1.06-6.19L3 9.54l6.22-.91Z" />
+                    </svg>
+                    <span>المفضلة والأخيرة</span>
+                  </span>
+                  <button type="button" class="w-modal-close" id="btnClosePicker" aria-label="إغلاق">
+                    <span class="w-clear-ring" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                        <path d="M7 7l10 10M17 7L7 17" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+
+                <span class="w-picker-sec">المفضلة</span>
+                <button type="button" class="w-picker-row" data-pick-num="01060575945" data-pick-lbl="أحمد">
+                  <span class="w-status-dot is-ready" aria-hidden="true"></span>
+                  <span class="w-picker-meta">
+                    <span class="w-picker-name">أحمد</span>
+                    <span class="w-picker-num">010 6057 5945</span>
+                  </span>
+                </button>
+                <button type="button" class="w-picker-row" data-pick-num="01012345678" data-pick-lbl="البيت">
+                  <span class="w-status-dot is-ready" aria-hidden="true"></span>
+                  <span class="w-picker-meta">
+                    <span class="w-picker-name">البيت</span>
+                    <span class="w-picker-num">010 1234 5678</span>
+                  </span>
+                </button>
+
+                <span class="w-picker-sec">الأخيرة</span>
+                <div class="w-picker-row" data-pick-num="01123456789" data-pick-lbl="كريم" role="button" tabindex="0">
+                  <span class="w-status-dot is-other" aria-hidden="true"></span>
+                  <span class="w-picker-meta">
+                    <span class="w-picker-name">كريم</span>
+                    <span class="w-picker-num">011 2345 6789</span>
+                  </span>
+                  <button type="button" class="w-picker-amt" data-pick-amt="350" data-pick-num="01123456789" data-pick-lbl="كريم" aria-label="تعبئة المبلغ السابق 350 جنيه">350</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- In-Widget Quick EditText Overlay -->
+            <div class="w-overlay" id="editOverlay" hidden role="dialog" aria-modal="true" aria-label="تعديل الرقم">
+              <div class="w-modal">
+                <div class="w-modal-head">
+                  <span class="w-modal-title">تعديل الرقم</span>
+                  <button type="button" class="w-modal-close" id="btnCloseEdit" aria-label="إغلاق">
+                    <span class="w-clear-ring" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                        <path d="M7 7l10 10M17 7L7 17" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+                <input type="tel" inputmode="numeric" maxlength="16" class="w-edit-input" id="wEditInput" placeholder="010 0000 0000" aria-label="رقم المحفظة" />
+                <div class="w-edit-btns">
+                  <button type="button" class="w-edit-save" id="btnSaveEdit">حفظ</button>
+                  <button type="button" class="w-edit-cancel" id="btnCancelEdit">إلغاء</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1447,19 +2025,31 @@
 
   <script>
     (() => {
-      const state = { phone: "01060575945", label: "أحمد", amount: "200", field: "amount", balanceMode: false };
+      const knownLabels = {
+        "01060575945": "أحمد",
+        "01012345678": "البيت",
+        "01123456789": "كريم"
+      };
+      const state = { phone: "01060575945", label: "أحمد", amount: "200", field: "phone", balanceMode: false, notice: "", overlay: null };
       const $ = (id) => document.getElementById(id);
-      const boxPhone = $("boxPhone"), boxAmount = $("boxAmount");
-      const wLabel = $("wLabel"), wPhone = $("wPhone"), wAmount = $("wAmount");
+      const boxPhone = $("boxPhone"), btnFocusPhone = $("btnFocusPhone"), boxAmount = $("boxAmount");
+      const btnClearPhone = $("btnClearPhone"), btnEditPhone = $("btnEditPhone");
+      const wStatusDot = $("wStatusDot"), wStatusText = $("wStatusText"), btnCopy = $("btnCopy");
+      const wLabelRow = $("wLabelRow"), wLabel = $("wLabel"), wPhone = $("wPhone"), wAmount = $("wAmount");
+      const stripPhoneActions = $("stripPhoneActions"), stripQuickAmounts = $("stripQuickAmounts");
+      const pickerOverlay = $("pickerOverlay"), editOverlay = $("editOverlay"), wEditInput = $("wEditInput");
       const btnDial = $("btnDial"), liveCode = $("liveCode");
       const ussdReadout = $("ussdReadout"), ussdLabel = $("ussdLabel"), widgetStage = $("widgetStage");
       const pills = [...document.querySelectorAll(".w-pill")];
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       let tapTimer = null;
+      let noticeTimer = null;
 
+      const digitsOnly = (s) => (s || "").replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660)).replace(/\D/g, "");
       const fmtPhone = (d) => d.length <= 3 ? d : d.length <= 7 ? d.slice(0, 3) + " " + d.slice(3) : d.slice(0, 3) + " " + d.slice(3, 7) + " " + d.slice(7);
       const validPhone = (d) => /^01[0125]\d{8}$/.test(d);
+      const isVodafone = (d) => d.startsWith("010");
 
       const pulseAmbient = () => {
         if (!widgetStage || reducedMotion.matches) return;
@@ -1487,21 +2077,68 @@
         setTimeout(() => el.classList.remove("is-pressed"), 110);
       };
 
-      const render = () => {
-        const dialReady = validPhone(state.phone) && Number(state.amount) >= 1;
-        const readoutReady = state.balanceMode || dialReady;
+      const flashNotice = (msg) => {
+        state.notice = msg;
+        clearTimeout(noticeTimer);
+        render();
+        noticeTimer = setTimeout(() => {
+          state.notice = "";
+          render();
+        }, 1800);
+      };
 
-        boxPhone.classList.toggle("is-active", state.field === "phone");
-        boxAmount.classList.toggle("is-active", state.field === "amount");
-        boxPhone.setAttribute("aria-pressed", String(state.field === "phone"));
-        boxAmount.setAttribute("aria-pressed", String(state.field === "amount"));
+      const closeOverlays = () => {
+        state.overlay = null;
+        pickerOverlay.hidden = true;
+        editOverlay.hidden = true;
+      };
+
+      const render = () => {
+        const phoneValid = validPhone(state.phone);
+        const dialReady = phoneValid && Number(state.amount) >= 1;
+        const readoutReady = state.balanceMode || dialReady;
+        const invalidPhone = state.phone.length >= 3 && (!/^01[0125]/.test(state.phone) || state.phone.length > 11);
+
+        // Header status
+        wStatusDot.className = "w-status-dot";
+        wStatusText.className = "w-status-text";
+        if (dialReady) {
+          wStatusDot.classList.add(isVodafone(state.phone) ? "is-ready" : "is-other");
+          wStatusText.classList.add("is-ready");
+          wStatusText.textContent = `*9*7*…${state.phone.slice(-4)}*${state.amount}#`;
+        } else if (invalidPhone) {
+          wStatusDot.classList.add("is-error");
+          wStatusText.classList.add("is-error");
+          wStatusText.textContent = "رقم غير صحيح";
+        } else if (state.phone) {
+          if (phoneValid && !isVodafone(state.phone)) wStatusDot.classList.add("is-other");
+          wStatusText.textContent = `${state.phone.length} / 11`;
+        } else {
+          wStatusText.textContent = "Fast Cash";
+        }
+        btnCopy.classList.toggle("is-ready", dialReady);
+
+        // Phone card & Amount pill active states + live accessible names
+        const onPhone = state.field === "phone";
+        boxPhone.classList.toggle("is-active", onPhone);
+        boxAmount.classList.toggle("is-active", !onPhone);
+        btnFocusPhone.setAttribute("aria-pressed", String(onPhone));
+        boxAmount.setAttribute("aria-pressed", String(!onPhone));
+        btnFocusPhone.setAttribute("aria-label", state.phone ? `خانة الرقم: ${fmtPhone(state.phone)}` : "خانة الرقم: فارغة");
+        boxAmount.setAttribute("aria-label", state.amount ? `خانة المبلغ: ${state.amount} جنيه` : "خانة المبلغ: 0 جنيه");
 
         wLabel.textContent = state.label;
-        wLabel.style.display = state.label ? "block" : "none";
+        wLabelRow.style.display = state.label ? "inline-flex" : "none";
         wPhone.textContent = state.phone ? fmtPhone(state.phone) : "010 0000 0000";
         wPhone.classList.toggle("is-placeholder", !state.phone);
+        btnClearPhone.style.display = state.phone ? "grid" : "none";
+
         wAmount.textContent = state.amount || "0";
         wAmount.classList.toggle("is-placeholder", !state.amount);
+
+        // Context-swapping Row 3
+        stripPhoneActions.hidden = !onPhone;
+        stripQuickAmounts.hidden = onPhone;
 
         pills.forEach((p) => {
           const selected = p.dataset.amt === state.amount;
@@ -1511,14 +2148,15 @@
 
         btnDial.classList.toggle("is-ready", dialReady);
         ussdReadout.classList.toggle("is-ready", readoutReady);
-        ussdLabel.textContent = state.balanceMode ? "استعلام الرصيد" : "كود التحويل";
+        ussdLabel.textContent = state.notice
+          ? state.notice
+          : state.balanceMode
+            ? "استعلام الرصيد"
+            : "كود التحويل";
         liveCode.textContent = state.balanceMode
           ? "*9*13#"
           : `*9*7*${state.phone || "-----------"}*${state.amount || "---"}#`;
       };
-
-      boxPhone.onclick = () => { state.balanceMode = false; state.field = "phone"; render(); pulseAmbient(); };
-      boxAmount.onclick = () => { state.balanceMode = false; state.field = "amount"; render(); pulseAmbient(); };
 
       const trackedActions = new Set();
       const trackWidgetAction = (action) => {
@@ -1549,6 +2187,93 @@
               window.posthog.capture("developer_link_clicked", { channel: link.dataset.devChannel });
             }
           } catch (_) {}
+        });
+      });
+
+      btnFocusPhone.onclick = () => { state.balanceMode = false; state.field = "phone"; render(); pulseAmbient(); };
+      boxAmount.onclick = () => { state.balanceMode = false; state.field = "amount"; render(); pulseAmbient(); };
+
+      btnClearPhone.onclick = () => {
+        trackWidgetAction("clear_phone");
+        state.phone = ""; state.label = ""; state.field = "phone"; state.balanceMode = false;
+        render(); pulseAmbient();
+      };
+
+      btnEditPhone.onclick = () => {
+        trackWidgetAction("edit");
+        state.balanceMode = false;
+        state.overlay = "edit";
+        wEditInput.value = state.phone;
+        editOverlay.hidden = false;
+        setTimeout(() => {
+          wEditInput.focus();
+          wEditInput.setSelectionRange(wEditInput.value.length, wEditInput.value.length);
+        }, 0);
+      };
+
+      const commitEdit = () => {
+        const clean = digitsOnly(wEditInput.value).slice(0, 11);
+        if (!clean) {
+          state.phone = ""; state.label = ""; state.field = "phone";
+        } else {
+          state.phone = clean;
+          if (validPhone(clean)) {
+            state.label = knownLabels[clean] || "";
+            state.field = "amount";
+          } else {
+            state.label = "";
+            state.field = "phone";
+          }
+        }
+        closeOverlays();
+        render(); pulseCode();
+      };
+
+      $("btnSaveEdit").onclick = commitEdit;
+      $("btnCancelEdit").onclick = () => { closeOverlays(); btnEditPhone.focus(); };
+      $("btnCloseEdit").onclick = () => { closeOverlays(); btnEditPhone.focus(); };
+      editOverlay.onclick = (e) => { if (e.target === editOverlay) { closeOverlays(); btnEditPhone.focus(); } };
+      wEditInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); commitEdit(); }
+        else if (e.key === "Escape") { e.preventDefault(); closeOverlays(); btnEditPhone.focus(); }
+      });
+
+      $("btnFavorites").onclick = () => {
+        trackWidgetAction("favorites");
+        state.balanceMode = false;
+        state.overlay = "picker";
+        pickerOverlay.hidden = false;
+      };
+      $("btnClosePicker").onclick = () => { closeOverlays(); $("btnFavorites").focus(); };
+      pickerOverlay.onclick = (e) => { if (e.target === pickerOverlay) { closeOverlays(); $("btnFavorites").focus(); } };
+
+      pickerOverlay.querySelectorAll("[data-pick-num]").forEach((row) => {
+        const selectPhoneOnly = () => {
+          state.phone = row.dataset.pickNum;
+          state.label = row.dataset.pickLbl || "";
+          state.field = "amount";
+          closeOverlays();
+          render(); pulseCode();
+        };
+        row.addEventListener("click", (e) => {
+          if (e.target.closest("[data-pick-amt]")) return;
+          selectPhoneOnly();
+        });
+        row.addEventListener("keydown", (e) => {
+          if (e.target.closest("[data-pick-amt]")) return;
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPhoneOnly(); }
+        });
+      });
+
+      pickerOverlay.querySelectorAll("[data-pick-amt]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.phone = btn.dataset.pickNum;
+          state.label = btn.dataset.pickLbl || "";
+          state.amount = btn.dataset.pickAmt;
+          state.field = "amount";
+          closeOverlays();
+          render(); pulseCode();
         });
       });
 
@@ -1595,16 +2320,9 @@
         };
       });
 
-      $("btnClear").onclick = () => {
-        trackWidgetAction("clear");
-        state.phone = ""; state.label = ""; state.amount = ""; state.field = "phone"; state.balanceMode = false;
-        render();
-        pulseAmbient();
-      };
-
       $("btnSamplePaste").onclick = () => {
         trackWidgetAction("paste");
-        state.phone = "01060575945"; state.label = ""; state.field = "amount"; state.balanceMode = false;
+        state.phone = "01060575945"; state.label = "أحمد"; state.field = "amount"; state.balanceMode = false;
         render(); pulseCode();
       };
 
@@ -1614,6 +2332,19 @@
         render(); pulseCode();
       };
 
+      btnCopy.onclick = () => {
+        trackWidgetAction("copy");
+        state.balanceMode = false;
+        if (!validPhone(state.phone)) { state.field = "phone"; flashNotice("أكمل الرقم أولاً"); return; }
+        if (!state.amount) { state.field = "amount"; flashNotice("أدخل المبلغ أولاً"); return; }
+        const code = `*9*7*${state.phone}*${state.amount}#`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        pulseCode();
+        flashNotice("تم نسخ الكود");
+      };
+
       $("btnBalance").onclick = () => {
         trackWidgetAction("balance");
         state.balanceMode = true; render(); pulseCode();
@@ -1621,7 +2352,9 @@
 
       $("btnOpen").onclick = () => {
         trackWidgetAction("open");
-        state.balanceMode = false; render(); pulseCode();
+        state.balanceMode = false;
+        pulseCode();
+        flashNotice("يفتح التطبيق بالمسودة الحالية");
       };
 
       btnDial.onclick = () => {
@@ -1634,6 +2367,10 @@
 
       document.addEventListener("keydown", (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "Escape" && state.overlay) {
+          closeOverlays();
+          return;
+        }
         if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;
         if (/^[0-9]$/.test(e.key)) {
           const keyBtn = document.querySelector(`[data-digit="${e.key}"]`);
@@ -1650,10 +2387,9 @@
             backBtn.click();
           }
         } else if (e.key === "Escape") {
-          const clearBtn = $("btnClear");
-          if (clearBtn) {
-            flashKey(clearBtn);
-            clearBtn.click();
+          if (state.phone) {
+            flashKey(btnClearPhone);
+            btnClearPhone.click();
           }
         }
       });
