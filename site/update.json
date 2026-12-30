@@ -2,8 +2,8 @@
   "versionCode": 8,
   "versionName": "1.2.3",
   "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=8",
-  "sha256": "bc77e844b3f2afc08bd3f89e40fe281edc713872000f286ea8972b3de4014a11",
-  "sizeBytes": 1231718,
+  "sha256": "816fea2fa7efe995d7ba6f920f24bde7cb2c5eb391ff4946764fd052eea1f00b",
+  "sizeBytes": 1231723,
   "releaseNotesAr": "• تحديد حد أدنى للتحويل 5 جنيهات لمنع التحويلات الأقل\n• تحديث عرض الويدجت وجدول المقارنة والمميزات في الموقع",
-  "releasedAt": "2026-12-30T21:39:37Z"
+  "releasedAt": "2026-12-30T21:41:22Z"
 }
