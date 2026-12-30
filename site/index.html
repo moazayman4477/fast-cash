@@ -2,15 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#F7F7F8" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0E0E11" media="(prefers-color-scheme: dark)" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090708" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#FAF9F9" media="(prefers-color-scheme: light)" />
   <title>Fast Cash</title>
   <meta name="description" content="تطبيق أندرويد خفيف بدون إنترنت لتحويل فودافون كاش ومعرفة الرصيد بضغطة واحدة، مع ويدجت لوحة أرقام على الشاشة الرئيسية." />
   <meta property="og:title" content="Fast Cash" />
   <meta property="og:description" content="حوّل فودافون كاش في ثانيتين. تطبيق أندرويد أوفلاين 100% مع ويدجت تحويل مباشر." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preload" href="./fonts/ibm_plex_sans_arabic_bold.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="./fonts/ibm_plex_sans_arabic_regular.ttf" as="font" type="font/ttf" crossorigin />
   <script>
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
     posthog.init("phc_CffXJY5Ygv2qejKoLAPjYXZRtS8PRvPkp98Kh9txhGvw", {
@@ -47,49 +49,223 @@
     }
 
     :root {
-      --canvas: #F7F7F8;
-      --card: #FFFFFF;
-      --key: #F2F3F5;
-      --key-hover: #E9EBEE;
-      --stroke: #E8E9ED;
-      --stroke-input: #DFE1E6;
-      --brand: #E60000;
-      --brand-hover: #C40000;
-      --brand-accent: #E60000;
-      --brand-soft: #FFF0F0;
-      --brand-soft-stroke: #FFD4D4;
-      --brand-idle-icon: #D96C6C;
-      --ink: #141417;
-      --ink-secondary: #525660;
-      --ink-muted: #5F636E;
-      --ink-hint: #8A8F9D;
-      --widget-shadow: 0 1px 2px rgba(20, 20, 23, 0.05), 0 14px 32px -16px rgba(20, 20, 23, 0.14);
-      --widget-border: transparent;
-      --cta-shadow: 0 6px 14px -6px rgba(230, 0, 0, 0.45);
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark light;
+
+      /* Warm Obsidian Neutrals (tinted infinitesimally toward Fast Cash crimson) */
+      --canvas: #090708;
+      --chassis-top: #191416;
+      --chassis-bottom: #110D0F;
+      --well-bg: #0B080A;
+      --key-top: #251E21;
+      --key-bottom: #1C1719;
+      --key-hover-top: #2F262A;
+      --key-hover-bottom: #251E21;
+      --key-active: #151113;
+      --pill-bg: #1B1518;
+      --pill-hover: #261F22;
+
+      /* Structural Hairlines & Neutral Specular Catchlights */
+      --stroke: rgba(255, 240, 242, 0.095);
+      --stroke-strong: rgba(255, 240, 242, 0.175);
+      --key-stroke: rgba(255, 240, 242, 0.068);
+      --specular-rim: linear-gradient(
+        90deg,
+        transparent 10%,
+        rgba(255, 248, 249, 0.30) 50%,
+        transparent 90%
+      );
+
+      /* Brand Crimson Ramp (all CTA stops verified >= 4.5:1 WCAG AA with #FFFFFF) */
+      --brand: #D6131C;
+      --brand-top: #DE1620;
+      --brand-bottom: #B80B14;
+      --brand-hover-top: #CF111A;
+      --brand-hover-bottom: #A80911;
+      --brand-active: #9B080F;
+      --brand-accent: #FF6B70;
+      --brand-code: #FF7075;
+      --brand-soft: rgba(222, 22, 32, 0.13);
+      --brand-soft-stroke: rgba(255, 96, 102, 0.44);
+      --brand-idle-icon: #B8656A;
+
+      /* Readiness LED */
+      --led-ready: #FF595E;
+      --led-ready-glow: rgba(255, 89, 94, 0.55);
+      --led-idle: rgba(255, 240, 242, 0.24);
+
+      /* Typography Inks (all verified >= 4.5:1 WCAG AA including cleared placeholders) */
+      --ink: #F7F3F4;
+      --ink-secondary: #BBB0B4;
+      --ink-muted: #A3979C;
+      --ink-hint: #92878C;
+      --dot-sep: rgba(255, 240, 242, 0.28);
+
+      /* Calibrated Volumetric Studio Lighting (pure multi-stop radials, zero blur filter) */
+      --glow-zenith:
+        radial-gradient(
+          ellipse 54% 58% at 24% 26%,
+          rgba(220, 22, 36, 0.22) 0%,
+          rgba(184, 16, 28, 0.125) 26%,
+          rgba(126, 12, 22, 0.052) 52%,
+          rgba(64, 8, 14, 0.015) 74%,
+          transparent 94%
+        ),
+        radial-gradient(
+          ellipse 78% 46% at 56% -10%,
+          rgba(210, 20, 34, 0.18) 0%,
+          rgba(156, 14, 26, 0.088) 30%,
+          rgba(92, 10, 18, 0.028) 58%,
+          transparent 84%
+        );
+      --glow-zenith-mobile: radial-gradient(
+        ellipse 92% 44% at 50% -8%,
+        rgba(222, 22, 36, 0.22) 0%,
+        rgba(168, 16, 28, 0.10) 34%,
+        rgba(96, 10, 18, 0.028) 64%,
+        transparent 88%
+      );
+      --glow-stage: radial-gradient(
+        ellipse 58% 58% at 50% 48%,
+        rgba(238, 28, 40, 0.44) 0%,
+        rgba(218, 22, 34, 0.32) 24%,
+        rgba(176, 16, 28, 0.185) 44%,
+        rgba(116, 12, 22, 0.082) 62%,
+        rgba(58, 8, 14, 0.026) 78%,
+        transparent 94%
+      );
+
+      /* Sculpted Hardware Elevation */
+      --widget-shadow:
+        inset 0 1px 0 rgba(255, 245, 246, 0.10),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.56),
+        0 2px 6px rgba(0, 0, 0, 0.52),
+        0 30px 70px -22px rgba(0, 0, 0, 0.88),
+        0 12px 42px -16px rgba(222, 22, 32, 0.28);
+      --well-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.62),
+        0 1px 0 rgba(255, 245, 246, 0.045);
+      --well-active-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.26),
+        0 0 0 1px rgba(255, 96, 102, 0.20);
+      --key-shadow:
+        inset 0 1px 0 rgba(255, 245, 246, 0.075),
+        0 1px 2px rgba(0, 0, 0, 0.44);
+      --key-pressed-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.60);
+      --cta-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 1px 2px rgba(0, 0, 0, 0.46),
+        0 16px 34px -12px rgba(214, 19, 28, 0.54);
+      --cta-border: rgba(255, 148, 152, 0.24);
+      --brand-icon-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 6px 18px -5px rgba(214, 19, 28, 0.56);
+
+      /* Motion & Geometry Tokens */
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    @media (prefers-color-scheme: dark) {
+    @media (prefers-color-scheme: light) {
       :root {
-        --canvas: #0E0E11;
-        --card: #18181D;
-        --key: #23232A;
-        --key-hover: #2C2C35;
-        --stroke: #292932;
-        --stroke-input: #33333F;
-        --brand: #E52E2E;
-        --brand-hover: #CC2525;
-        --brand-accent: #FF4D4D;
-        --brand-soft: #2B1417;
-        --brand-soft-stroke: #542329;
-        --brand-idle-icon: #B85A60;
-        --ink: #F4F4F6;
-        --ink-secondary: #A1A6B3;
-        --ink-muted: #8E94A3;
-        --ink-hint: #6E7482;
-        --widget-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-        --widget-border: #292932;
-        --cta-shadow: 0 6px 16px -6px rgba(229, 46, 46, 0.45);
+        /* Crisp Gallery-Neutral Porcelain (zero beige/muddy wash) */
+        --canvas: #FAF9F9;
+        --chassis-top: #FFFFFF;
+        --chassis-bottom: #FCFBFC;
+        --well-bg: #F3EFEF;
+        --key-top: #F9F7F7;
+        --key-bottom: #F1EDEE;
+        --key-hover-top: #F0ECEE;
+        --key-hover-bottom: #E7E2E4;
+        --key-active: #DFD8DB;
+        --pill-bg: #F5F2F3;
+        --pill-hover: #ECE7E9;
+
+        --stroke: rgba(24, 16, 18, 0.095);
+        --stroke-strong: rgba(24, 16, 18, 0.175);
+        --key-stroke: rgba(24, 16, 18, 0.075);
+        --specular-rim: linear-gradient(
+          90deg,
+          transparent 10%,
+          rgba(255, 255, 255, 0.98) 50%,
+          transparent 90%
+        );
+
+        --brand: #D20D16;
+        --brand-top: #D81019;
+        --brand-bottom: #B40811;
+        --brand-hover-top: #C40B13;
+        --brand-hover-bottom: #A1060E;
+        --brand-active: #90050B;
+        --brand-accent: #BD0A13;
+        --brand-code: #B80912;
+        --brand-soft: #FFF1F2;
+        --brand-soft-stroke: rgba(210, 13, 22, 0.36);
+        --brand-idle-icon: #B45158;
+
+        --led-ready: #D20D16;
+        --led-ready-glow: rgba(210, 13, 22, 0.32);
+        --led-idle: rgba(24, 16, 18, 0.22);
+
+        --ink: #161112;
+        --ink-secondary: #4D4447;
+        --ink-muted: #5F5458;
+        --ink-hint: #665B5F;
+        --dot-sep: rgba(24, 16, 18, 0.24);
+
+        /* Luminous Sunlit Rose-Crimson Studio Bloom on Crisp Porcelain */
+        --glow-zenith:
+          radial-gradient(
+            ellipse 52% 54% at 24% 26%,
+            rgba(224, 24, 36, 0.085) 0%,
+            rgba(228, 42, 48, 0.04) 36%,
+            rgba(228, 42, 48, 0.012) 66%,
+            transparent 90%
+          ),
+          radial-gradient(
+            ellipse 74% 44% at 56% -10%,
+            rgba(218, 16, 28, 0.075) 0%,
+            rgba(218, 16, 28, 0.03) 36%,
+            transparent 72%
+          );
+        --glow-zenith-mobile: radial-gradient(
+          ellipse 90% 42% at 50% -8%,
+          rgba(222, 18, 30, 0.10) 0%,
+          rgba(228, 42, 48, 0.042) 38%,
+          transparent 80%
+        );
+        --glow-stage: radial-gradient(
+          ellipse 58% 56% at 50% 48%,
+          rgba(226, 20, 32, 0.18) 0%,
+          rgba(232, 44, 50, 0.115) 28%,
+          rgba(232, 44, 50, 0.052) 52%,
+          rgba(232, 44, 50, 0.016) 74%,
+          transparent 92%
+        );
+
+        /* Crisp Contact Elevation (zero gray ghost pooling) */
+        --widget-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 1px 2px rgba(24, 16, 18, 0.055),
+          0 14px 32px -16px rgba(24, 16, 18, 0.12),
+          0 10px 28px -14px rgba(210, 13, 22, 0.11);
+        --well-shadow:
+          inset 0 1px 2px rgba(24, 16, 18, 0.065);
+        --well-active-shadow:
+          0 0 0 1px rgba(210, 13, 22, 0.14);
+        --key-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.92),
+          0 1px 1.5px rgba(24, 16, 18, 0.06);
+        --key-pressed-shadow:
+          inset 0 1px 2px rgba(24, 16, 18, 0.13);
+        --cta-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          0 1px 2px rgba(24, 16, 18, 0.12),
+          0 14px 28px -10px rgba(210, 13, 22, 0.38);
+        --cta-border: rgba(168, 6, 14, 0.18);
+        --brand-icon-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.26),
+          0 6px 16px -5px rgba(210, 13, 22, 0.38);
       }
     }
 
@@ -101,30 +277,81 @@
 
     html {
       -webkit-text-size-adjust: 100%;
+      background-color: var(--canvas);
+      overflow-x: clip;
     }
 
     body {
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
+      position: relative;
       background-color: var(--canvas);
       color: var(--ink);
       font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
       line-height: 1.55;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
     }
 
-    .shell {
-      width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 0 clamp(20px, 5vw, 48px);
+    /* Clips decorative off-edge glow tails without blocking natural vertical scroll on short viewports */
+    .page-canvas {
+      position: relative;
+      min-height: 100svh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: clip;
     }
 
-    /* Quiet single-row header */
-    header {
-      padding-top: clamp(20px, 3.2vw, 34px);
+    /* Accessible Skip Link */
+    .skip-link {
+      position: fixed;
+      top: -120px;
+      inset-inline-start: 20px;
+      z-index: 50;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Atmospheric Overhead Crown Wash (pure radial gradient, zero GPU filter overhead) */
+    .ambient-sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: var(--glow-zenith);
+    }
+
+    /* Horizontal Rail Container — vertical spacing always lives on section wrappers */
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin-inline: auto;
+      padding-inline-start: max(clamp(20px, 5vw, 52px), env(safe-area-inset-left, 0px));
+      padding-inline-end: max(clamp(20px, 5vw, 52px), env(safe-area-inset-right, 0px));
+    }
+
+    /* ============================================================
+       OPEN FLOATING HEADER — Generous Top Margin, Zero Divider Noise
+       ============================================================ */
+    .site-header {
+      position: relative;
+      z-index: 2;
+      padding-block-start: calc(clamp(32px, 4.8vh, 48px) + env(safe-area-inset-top, 0px));
+      padding-block-end: 8px;
     }
 
     .topbar {
@@ -137,24 +364,32 @@
     .brand-mark {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
       color: var(--ink);
+      border-radius: 10px;
+      padding: 2px 0;
+    }
+
+    .brand-mark:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 4px;
     }
 
     .brand-icon {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      background: #E60000;
+      border-radius: 9px;
+      background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bottom) 100%);
+      box-shadow: var(--brand-icon-shadow);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
     .brand-icon svg {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       display: block;
     }
 
@@ -163,7 +398,8 @@
       unicode-bidi: isolate;
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
+      line-height: 1;
     }
 
     .header-meta {
@@ -173,91 +409,127 @@
       font-weight: 500;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.015em;
     }
 
-    /* Single-screen hero stage */
+    /* ============================================================
+       MAIN STAGE — RTL Editorial Split (Desktop) -> Axial Center (Mobile)
+       ============================================================ */
     main {
+      position: relative;
+      z-index: 1;
       flex: 1;
       display: flex;
       align-items: center;
-      padding: clamp(36px, 6vh, 64px) 0 clamp(32px, 5vh, 56px);
+      scroll-margin-top: 24px;
+      padding-block-start: clamp(20px, 3.2vh, 40px);
+      padding-block-end: calc(clamp(40px, 6.2vh, 72px) + env(safe-area-inset-bottom, 0px));
+    }
+
+    main:focus {
+      outline: none;
     }
 
     .hero {
       width: 100%;
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 360px);
+      grid-template-columns: minmax(0, 1.08fr) minmax(328px, 372px);
       align-items: center;
-      gap: clamp(36px, 7vw, 96px);
+      gap: clamp(44px, 7.2vw, 108px);
     }
 
-    /* Copy & Primary CTA column */
+    /* ============================================================
+       COPY & PRIMARY CTA (RTL Start / Right Column)
+       ============================================================ */
     .copy {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       min-width: 0;
-      animation: settle 0.55s var(--ease-out) both;
+      animation: settle 0.65s var(--ease-expo) both;
     }
 
     h1 {
-      font-size: clamp(2.15rem, 4.6vw, 3.65rem);
+      font-size: clamp(2.5rem, 4.6vw, 4.1rem);
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.16;
       letter-spacing: 0;
       color: var(--ink);
       text-wrap: balance;
-      margin-bottom: 18px;
+      margin-block-end: 18px;
     }
 
     .accent-dot {
       color: var(--brand-accent);
     }
 
+    .nowrap {
+      white-space: nowrap;
+    }
+
     .lead {
-      font-size: clamp(1rem, 1.35vw, 1.125rem);
+      font-size: clamp(1.02rem, 1.28vw, 1.16rem);
       font-weight: 400;
-      line-height: 1.7;
+      line-height: 1.72;
       color: var(--ink-secondary);
-      max-width: 32ch;
+      max-width: 31ch;
       text-wrap: pretty;
-      margin-bottom: 32px;
+      margin-block-end: 34px;
     }
 
     .cta-group {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 14px;
+      gap: 15px;
       width: 100%;
     }
 
     .download-btn {
-      min-width: 268px;
-      min-height: 60px;
+      position: relative;
+      min-width: 264px;
+      min-height: 56px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 0 30px;
+      padding-inline: 30px;
       border-radius: 14px;
-      background: var(--brand);
+      border: 1px solid var(--cta-border);
+      background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bottom) 100%);
       color: #FFFFFF;
       text-decoration: none;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
       box-shadow: var(--cta-shadow);
-      transition: background-color 0.16s ease, transform 0.14s var(--ease-out);
+      transition: transform 160ms var(--ease-expo);
       -webkit-tap-highlight-color: transparent;
     }
 
-    .download-btn:hover {
-      background: var(--brand-hover);
-      transform: translateY(-1px);
+    .download-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      transition: transform 180ms var(--ease-expo);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .download-btn:hover {
+        background: linear-gradient(180deg, var(--brand-hover-top) 0%, var(--brand-hover-bottom) 100%);
+        transform: translateY(-1.5px);
+      }
+
+      .download-btn:hover svg {
+        transform: translateY(1.5px);
+      }
     }
 
     .download-btn:active {
-      transform: scale(0.985);
+      background: var(--brand-active);
+      transform: translateY(0.5px) scale(0.985);
     }
 
     .download-btn:focus-visible {
@@ -265,17 +537,11 @@
       outline-offset: 3px;
     }
 
-    .download-btn svg {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-    }
-
     .facts {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 11px;
       font-size: 13.5px;
       font-weight: 500;
       color: var(--ink-muted);
@@ -286,7 +552,8 @@
       width: 3px;
       height: 3px;
       border-radius: 999px;
-      background: var(--stroke-input);
+      background: var(--dot-sep);
+      flex-shrink: 0;
     }
 
     .ltr {
@@ -295,32 +562,69 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Live Authentic 4x4 Widget Showcase */
+    /* ============================================================
+       INTERACTIVE HARDWARE STAGE (RTL End / Left Column)
+       ============================================================ */
     .stage {
+      position: relative;
+      width: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      align-items: stretch;
+      gap: 14px;
       min-width: 0;
-      animation: settle 0.65s var(--ease-out) 0.08s both;
+      animation: settle 0.72s var(--ease-expo) 60ms both;
     }
 
+    /* Centered Crimson Studio Key-Light Directly Behind the Widget */
+    .stage-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(980px, 140vw);
+      height: 780px;
+      transform: translate(-50%, -50%);
+      background: var(--glow-stage);
+      opacity: 0.90;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 220ms var(--ease-ui);
+    }
+
+    .stage.is-tap .stage-glow {
+      opacity: 1;
+    }
+
+    /* Precision-Milled Single-Shell Widget Enclosure */
     .widget {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 344px;
       min-width: 0;
-      background: var(--card);
-      border: 1px solid var(--widget-border);
-      border-radius: 20px;
-      padding: 12px;
+      background: linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-bottom) 100%);
+      border: 1px solid var(--stroke);
+      border-radius: 22px;
+      padding: 14px;
       box-shadow: var(--widget-shadow);
       display: flex;
       flex-direction: column;
       gap: 8px;
       user-select: none;
+      text-align: initial;
     }
 
-    /* Widget Row 1: Phone (Left, 1.65) + Amount (Right, 1) */
+    /* Crisp Neutral Specular Rim Catchlight Across Top Bezel */
+    .widget::before {
+      content: "";
+      position: absolute;
+      inset-inline: 20px;
+      top: -1px;
+      height: 1px;
+      background: var(--specular-rim);
+      pointer-events: none;
+    }
+
+    /* Row 1: Recessed Display Wells — Phone (Left, 1.65fr) + Amount (Right, 1fr) */
     .w-display {
       display: grid;
       grid-template-columns: 1.65fr 1fr;
@@ -329,30 +633,41 @@
     }
 
     .w-field {
-      height: 50px;
+      height: 54px;
       min-width: 0;
-      border-radius: 14px;
-      background: var(--key);
-      border: 1.5px solid var(--stroke-input);
-      padding: 0 12px;
+      border-radius: 13px;
+      background: var(--well-bg);
+      border: 1.5px solid var(--stroke);
+      box-shadow: var(--well-shadow);
+      padding: 0 13px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      gap: 1px;
       cursor: pointer;
+      touch-action: manipulation;
       font-family: inherit;
       color: var(--ink);
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .w-field:not(.is-active):hover {
+        border-color: var(--stroke-strong);
+      }
     }
 
     .w-field.is-active {
       background: var(--brand-soft);
-      border-color: var(--brand);
+      border-color: var(--brand-soft-stroke);
+      box-shadow: var(--well-active-shadow);
     }
 
     .w-field-phone {
       direction: rtl;
       align-items: flex-start;
+      padding-block: 4px;
     }
 
     .w-field-amount {
@@ -360,7 +675,7 @@
     }
 
     .w-label {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--brand-accent);
       line-height: 1.15;
@@ -371,6 +686,7 @@
       font-size: 14.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
       line-height: 1.25;
       color: var(--ink);
       white-space: nowrap;
@@ -381,7 +697,7 @@
 
     .w-amount-val {
       direction: ltr;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
@@ -392,33 +708,42 @@
       color: var(--ink-hint);
     }
 
-    /* Widget Row 2: 5 Icon Actions (RTL: Paste -> Contacts -> Clear -> Open -> Wallet on Left) */
+    /* Row 2: 5 Utility Keys (RTL: Paste -> Contacts -> Clear -> Open -> Balance) */
     .w-actions {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 7px;
       direction: rtl;
     }
 
     .w-icon-btn {
-      height: 38px;
-      border-radius: 12px;
-      background: var(--key);
-      border: 1px solid var(--stroke);
-      color: var(--ink);
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+      border: 1px solid var(--key-stroke);
+      box-shadow: var(--key-shadow);
+      color: var(--ink-secondary);
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: background-color 0.14s ease, transform 0.12s ease;
+      touch-action: manipulation;
+      transition: border-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
     }
 
-    .w-icon-btn:hover {
-      background: var(--key-hover);
+    @media (hover: hover) and (pointer: fine) {
+      .w-icon-btn:hover {
+        background: linear-gradient(180deg, var(--key-hover-top) 0%, var(--key-hover-bottom) 100%);
+        border-color: var(--stroke-strong);
+        color: var(--ink);
+      }
     }
 
-    .w-icon-btn:active {
-      transform: scale(0.95);
+    .w-icon-btn:active,
+    .w-icon-btn.is-pressed {
+      background: var(--key-active);
+      box-shadow: var(--key-pressed-shadow);
+      transform: translateY(1px) scale(0.96);
     }
 
     .w-icon-btn svg {
@@ -426,70 +751,89 @@
       height: 17px;
     }
 
-    /* Widget Row 3: Quick Pills (RTL: 100 -> 1000) */
+    /* Row 3: Quick Amount Pills (RTL: 100 -> 1000) */
     .w-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 7px;
       direction: rtl;
     }
 
     .w-pill {
-      height: 34px;
+      height: 36px;
       border-radius: 999px;
-      background: var(--key);
-      border: 1px solid var(--stroke);
-      color: var(--ink);
+      background: var(--pill-bg);
+      border: 1px solid var(--key-stroke);
+      box-shadow: var(--key-shadow);
+      color: var(--ink-secondary);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      touch-action: manipulation;
+      transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
     }
 
-    .w-pill:hover {
-      background: var(--key-hover);
+    @media (hover: hover) and (pointer: fine) {
+      .w-pill:not(.is-selected):hover {
+        background: var(--pill-hover);
+        border-color: var(--stroke-strong);
+        color: var(--ink);
+      }
+    }
+
+    .w-pill:active {
+      transform: translateY(1px) scale(0.97);
     }
 
     .w-pill.is-selected {
       background: var(--brand-soft);
-      border-color: var(--brand);
+      border-color: var(--brand-soft-stroke);
       color: var(--brand-accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    /* Widget Rows 4-7: LTR 3x4 Numeric Keypad */
+    /* Rows 4-7: Tactile LTR 3x4 Numeric Keypad */
     .w-keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 7px;
       direction: ltr;
     }
 
     .w-key {
-      height: 46px;
-      border-radius: 14px;
-      background: var(--key);
-      border: 0;
+      height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+      border: 1px solid var(--key-stroke);
+      box-shadow: var(--key-shadow);
       color: var(--ink);
       font-family: inherit;
-      font-size: 18px;
+      font-size: 18.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: background-color 0.12s ease, transform 0.1s ease;
+      touch-action: manipulation;
+      transition: border-color 140ms var(--ease-ui), transform 95ms var(--ease-ui);
       -webkit-tap-highlight-color: transparent;
     }
 
-    .w-key:hover {
-      background: var(--key-hover);
+    @media (hover: hover) and (pointer: fine) {
+      .w-key:not(.w-key-dial):hover {
+        background: linear-gradient(180deg, var(--key-hover-top) 0%, var(--key-hover-bottom) 100%);
+        border-color: var(--stroke-strong);
+      }
     }
 
-    .w-key:active {
-      transform: scale(0.95);
+    .w-key:active,
+    .w-key.is-pressed {
+      background: var(--key-active);
+      box-shadow: var(--key-pressed-shadow);
+      transform: translateY(1px) scale(0.96);
     }
 
     .w-key svg {
@@ -500,40 +844,89 @@
     .w-key-dial {
       background: var(--brand-soft);
       border: 1px solid var(--brand-soft-stroke);
+      box-shadow: none;
       color: var(--brand-idle-icon);
+      transition: background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui), color 150ms var(--ease-ui), transform 95ms var(--ease-ui);
     }
 
     .w-key-dial.is-ready {
-      background: var(--brand);
-      border-color: transparent;
+      background: linear-gradient(180deg, var(--brand-top) 0%, var(--brand-bottom) 100%);
+      border-color: var(--cta-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 6px 18px -6px rgba(214, 19, 28, 0.56);
       color: #FFFFFF;
     }
 
-    .w-key-dial.is-ready:hover {
-      background: var(--brand-hover);
+    @media (hover: hover) and (pointer: fine) {
+      .w-key-dial.is-ready:hover {
+        background: linear-gradient(180deg, var(--brand-hover-top) 0%, var(--brand-hover-bottom) 100%);
+      }
     }
 
-    /* Quiet live USSD output pill beneath widget */
+    .w-key-dial.is-ready:active,
+    .w-key-dial.is-ready.is-pressed {
+      background: var(--brand-active);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.34);
+      transform: translateY(1px) scale(0.96);
+    }
+
+    /* Weightless Unboxed USSD Telemetry Readout (clear like A/C, zero card bloat like B) */
+    .ussd-readout {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-inline: 8px;
+      min-height: 26px;
+    }
+
+    .ussd-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--led-idle);
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-ui);
+    }
+
+    .ussd-readout.is-ready .status-led {
+      background: var(--led-ready);
+      box-shadow: 0 0 8px var(--led-ready-glow);
+    }
+
+    .ussd-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
     .live-code {
       direction: ltr;
       unicode-bidi: isolate;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-soft-stroke);
-      color: var(--brand-accent);
+      color: var(--ink-muted);
       font-size: 13.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
-      transition: transform 0.18s var(--ease-out);
+      letter-spacing: 0.04em;
+      transition: color 160ms var(--ease-ui);
     }
 
-    .live-code.is-pulse {
-      transform: scale(1.04);
+    .ussd-readout.is-ready .live-code {
+      color: var(--brand-code);
     }
 
-    /* Focus rings for keyboard users */
+    /* Crisp Keyboard Focus States */
     .w-field:focus-visible,
     .w-icon-btn:focus-visible,
     .w-pill:focus-visible,
@@ -545,7 +938,7 @@
     @keyframes settle {
       from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
@@ -554,59 +947,160 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .copy, .stage {
+      .copy,
+      .stage {
         animation: none;
       }
-      .download-btn, .w-key, .w-icon-btn, .live-code {
+
+      .download-btn,
+      .download-btn svg,
+      .stage-glow,
+      .w-field,
+      .w-icon-btn,
+      .w-pill,
+      .w-key,
+      .status-led,
+      .live-code {
         transition: none;
+      }
+
+      .download-btn:hover,
+      .download-btn:hover svg,
+      .download-btn:active,
+      .w-icon-btn:active,
+      .w-icon-btn.is-pressed,
+      .w-pill:active,
+      .w-key:active,
+      .w-key.is-pressed,
+      .w-key-dial.is-ready:active,
+      .w-key-dial.is-ready.is-pressed {
+        transform: none;
       }
     }
 
-    @media (max-width: 820px) {
+    /* ============================================================
+       MOBILE / TABLET — Centered Axial Symmetry + Repositioned Glow
+       ============================================================ */
+    @media (max-width: 860px) {
+      .ambient-sky {
+        background: var(--glow-zenith-mobile);
+      }
+
+      .site-header {
+        padding-block-start: calc(30px + env(safe-area-inset-top, 0px));
+        padding-block-end: 4px;
+      }
+
       main {
         align-items: flex-start;
-        padding-top: 32px;
+        padding-block-start: 22px;
+        padding-block-end: calc(28px + env(safe-area-inset-bottom, 0px));
       }
 
       .hero {
         grid-template-columns: 1fr;
-        gap: 36px;
+        justify-items: center;
+        gap: 26px;
       }
 
       .copy {
-        align-items: flex-start;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        max-width: 440px;
+      }
+
+      h1 {
+        font-size: clamp(2.05rem, 8.2vw, 2.55rem);
+        line-height: 1.18;
+        margin-block-end: 10px;
+      }
+
+      .lead {
+        font-size: 15px;
+        line-height: 1.62;
+        max-width: 30ch;
+        margin-block-end: 20px;
+      }
+
+      .cta-group {
+        align-items: center;
+        gap: 12px;
       }
 
       .download-btn {
         width: 100%;
+        max-width: 350px;
+        min-width: 0;
+        min-height: 52px;
+        font-size: 16px;
+      }
+
+      .facts {
+        justify-content: center;
+        font-size: 13px;
       }
 
       .stage {
-        width: 100%;
+        max-width: 350px;
+        gap: 12px;
+      }
+
+      .stage-glow {
+        width: min(640px, 165vw);
+        height: 560px;
+      }
+
+      .widget {
+        padding: 12px;
+        border-radius: 20px;
+        gap: 7px;
+      }
+
+      .w-field {
+        height: 50px;
+      }
+
+      .w-icon-btn {
+        height: 42px;
+      }
+
+      .w-pill {
+        height: 38px;
+      }
+
+      .w-key {
+        height: 46px;
       }
     }
   </style>
 </head>
 <body>
-  <header class="shell">
-    <div class="topbar">
-      <a class="brand-mark" href="#top" aria-label="Fast Cash">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 108 108" fill="none">
-            <path fill="#FFFFFF" d="M58,28L36,57h17l-3,23 22,-29H55l3,-23z" />
-          </svg>
-        </span>
-        <span class="brand-name">Fast Cash</span>
-      </a>
-      <span class="header-meta" id="headerVersion">Android · v1.1.2</span>
+  <a class="skip-link" href="#top">انتقل إلى المحتوى</a>
+  <div class="ambient-sky" aria-hidden="true"></div>
+
+  <div class="page-canvas">
+  <header class="site-header">
+    <div class="shell">
+      <div class="topbar">
+        <a class="brand-mark" href="#top" aria-label="Fast Cash">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 108 108" fill="none">
+              <path fill="#FFFFFF" d="M58,28L36,57h17l-3,23 22,-29H55l3,-23z" />
+            </svg>
+          </span>
+          <span class="brand-name" translate="no">Fast&nbsp;Cash</span>
+        </a>
+        <span class="header-meta" id="headerVersion" translate="no">Android · v1.1.2</span>
+      </div>
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <div class="shell">
       <section class="hero" aria-label="تحميل Fast Cash">
         <div class="copy">
-          <h1>حوّل فودافون كاش<br />في ثانيتين<span class="accent-dot">.</span></h1>
+          <h1>حوّل <span class="nowrap">فودافون كاش</span><br />في ثانيتين<span class="accent-dot">.</span></h1>
           <p class="lead">
             اكتب الرقم والمبلغ من التطبيق أو من الشاشة الرئيسية مباشرة.
           </p>
@@ -618,7 +1112,7 @@
                 <path d="M7 10l5 5 5-5" />
                 <path d="M4 19h16" />
               </svg>
-              <span>تحميل Fast Cash</span>
+              <span>تحميل <span translate="no">Fast&nbsp;Cash</span></span>
             </a>
 
             <div class="facts">
@@ -626,52 +1120,54 @@
               <span class="fact-sep" aria-hidden="true"></span>
               <span>بدون صلاحيات</span>
               <span class="fact-sep" aria-hidden="true"></span>
-              <span class="ltr">1.1 MB</span>
+              <span class="ltr" translate="no">1.1&nbsp;MB</span>
             </div>
           </div>
         </div>
 
-        <div class="stage">
+        <div class="stage" id="widgetStage">
+          <div class="stage-glow" aria-hidden="true"></div>
+
           <div class="widget" role="group" aria-label="معاينة تفاعلية لويدجت Fast Cash">
-            <!-- Row 1: Phone on Left, Amount on Right -->
+            <!-- Row 1: Phone (Left) + Amount (Right) -->
             <div class="w-display">
-              <button type="button" class="w-field w-field-phone" id="boxPhone" aria-label="خانة الرقم">
+              <button type="button" class="w-field w-field-phone" id="boxPhone" aria-label="خانة الرقم" aria-pressed="false">
                 <span class="w-label" id="wLabel">أحمد</span>
                 <span class="w-phone-val" id="wPhone">010 6057 5945</span>
               </button>
-              <button type="button" class="w-field w-field-amount is-active" id="boxAmount" aria-label="خانة المبلغ">
+              <button type="button" class="w-field w-field-amount is-active" id="boxAmount" aria-label="خانة المبلغ" aria-pressed="true">
                 <span class="w-amount-val" id="wAmount">200</span>
               </button>
             </div>
 
-            <!-- Row 2: 5 Icons (RTL: Paste, Contacts, Clear, Open, Wallet on Left) -->
+            <!-- Row 2: 5 Icon Actions (RTL: Paste, Contacts, Clear, Open, Balance) -->
             <div class="w-actions">
               <button type="button" class="w-icon-btn" id="btnSamplePaste" aria-label="لصق رقم">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M9 3h6a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
                   <path d="M16 4.5h2a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2" />
                   <path d="M9 11h6M9 15h4" />
                 </svg>
               </button>
               <button type="button" class="w-icon-btn" id="btnSampleContact" aria-label="جهات الاتصال">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="7" r="4" />
                   <path d="M4 20c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5" />
                 </svg>
               </button>
               <button type="button" class="w-icon-btn" id="btnClear" aria-label="مسح">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M7 7l10 10M17 7L7 17" />
                 </svg>
               </button>
               <button type="button" class="w-icon-btn" id="btnOpen" aria-label="فتح التطبيق">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
                   <path d="M15 4h5v5M10 14L20 4" />
                 </svg>
               </button>
               <button type="button" class="w-icon-btn" id="btnBalance" aria-label="استعلام الرصيد">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2" />
                   <path d="M21 11.5h-4a2 2 0 0 0 0 4h4" />
                 </svg>
@@ -680,10 +1176,10 @@
 
             <!-- Row 3: Quick Amount Pills -->
             <div class="w-pills">
-              <button type="button" class="w-pill" data-amt="100">100</button>
-              <button type="button" class="w-pill is-selected" data-amt="200">200</button>
-              <button type="button" class="w-pill" data-amt="500">500</button>
-              <button type="button" class="w-pill" data-amt="1000">1000</button>
+              <button type="button" class="w-pill" data-amt="100" aria-pressed="false">100</button>
+              <button type="button" class="w-pill is-selected" data-amt="200" aria-pressed="true">200</button>
+              <button type="button" class="w-pill" data-amt="500" aria-pressed="false">500</button>
+              <button type="button" class="w-pill" data-amt="1000" aria-pressed="false">1000</button>
             </div>
 
             <!-- Rows 4-7: Numeric Keypad (LTR) -->
@@ -698,25 +1194,32 @@
               <button type="button" class="w-key" data-digit="8">8</button>
               <button type="button" class="w-key" data-digit="9">9</button>
               <button type="button" class="w-key" id="btnBack" aria-label="حذف رقم">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" />
                   <path d="M12 9.5l5 5M17 9.5l-5 5" />
                 </svg>
               </button>
               <button type="button" class="w-key" data-digit="0">0</button>
               <button type="button" class="w-key w-key-dial is-ready" id="btnDial" aria-label="تحويل الآن">
-                <svg viewBox="0 0 24 24" fill="currentColor">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
                 </svg>
               </button>
             </div>
           </div>
 
-          <div class="live-code" id="liveCode" aria-live="polite">*9*7*01060575945*200#</div>
+          <div class="ussd-readout is-ready" id="ussdReadout" aria-live="polite" aria-atomic="true">
+            <span class="ussd-meta">
+              <span class="status-led" aria-hidden="true"></span>
+              <span class="ussd-label" id="ussdLabel">كود التحويل</span>
+            </span>
+            <span class="live-code" id="liveCode" translate="no">*9*7*01060575945*200#</span>
+          </div>
         </div>
       </section>
     </div>
   </main>
+  </div>
 
   <script>
     (() => {
@@ -725,35 +1228,73 @@
       const boxPhone = $("boxPhone"), boxAmount = $("boxAmount");
       const wLabel = $("wLabel"), wPhone = $("wPhone"), wAmount = $("wAmount");
       const btnDial = $("btnDial"), liveCode = $("liveCode");
+      const ussdReadout = $("ussdReadout"), ussdLabel = $("ussdLabel"), widgetStage = $("widgetStage");
       const pills = [...document.querySelectorAll(".w-pill")];
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let tapTimer = null;
 
       const fmtPhone = (d) => d.length <= 3 ? d : d.length <= 7 ? d.slice(0, 3) + " " + d.slice(3) : d.slice(0, 3) + " " + d.slice(3, 7) + " " + d.slice(7);
       const validPhone = (d) => /^01[0125]\d{8}$/.test(d);
+
+      const pulseAmbient = () => {
+        if (!widgetStage || reducedMotion.matches) return;
+        widgetStage.classList.add("is-tap");
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => widgetStage.classList.remove("is-tap"), 200);
+      };
+
       const pulseCode = () => {
-        liveCode.classList.remove("is-pulse");
-        void liveCode.offsetWidth;
-        liveCode.classList.add("is-pulse");
-        setTimeout(() => liveCode.classList.remove("is-pulse"), 220);
+        pulseAmbient();
+        if (reducedMotion.matches || typeof liveCode.animate !== "function") return;
+        liveCode.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.045)" },
+            { transform: "scale(1)" }
+          ],
+          { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+      };
+
+      const flashKey = (el) => {
+        if (!el) return;
+        el.classList.add("is-pressed");
+        setTimeout(() => el.classList.remove("is-pressed"), 110);
       };
 
       const render = () => {
+        const dialReady = validPhone(state.phone) && Number(state.amount) >= 1;
+        const readoutReady = state.balanceMode || dialReady;
+
         boxPhone.classList.toggle("is-active", state.field === "phone");
         boxAmount.classList.toggle("is-active", state.field === "amount");
+        boxPhone.setAttribute("aria-pressed", String(state.field === "phone"));
+        boxAmount.setAttribute("aria-pressed", String(state.field === "amount"));
+
         wLabel.textContent = state.label;
         wLabel.style.display = state.label ? "block" : "none";
         wPhone.textContent = state.phone ? fmtPhone(state.phone) : "010 0000 0000";
         wPhone.classList.toggle("is-placeholder", !state.phone);
         wAmount.textContent = state.amount || "0";
         wAmount.classList.toggle("is-placeholder", !state.amount);
-        pills.forEach((p) => p.classList.toggle("is-selected", p.dataset.amt === state.amount));
-        btnDial.classList.toggle("is-ready", validPhone(state.phone) && Number(state.amount) >= 1);
+
+        pills.forEach((p) => {
+          const selected = p.dataset.amt === state.amount;
+          p.classList.toggle("is-selected", selected);
+          p.setAttribute("aria-pressed", String(selected));
+        });
+
+        btnDial.classList.toggle("is-ready", dialReady);
+        ussdReadout.classList.toggle("is-ready", readoutReady);
+        ussdLabel.textContent = state.balanceMode ? "استعلام الرصيد" : "كود التحويل";
         liveCode.textContent = state.balanceMode
           ? "*9*13#"
           : `*9*7*${state.phone || "-----------"}*${state.amount || "---"}#`;
       };
 
-      boxPhone.onclick = () => { state.balanceMode = false; state.field = "phone"; render(); };
-      boxAmount.onclick = () => { state.balanceMode = false; state.field = "amount"; render(); };
+      boxPhone.onclick = () => { state.balanceMode = false; state.field = "phone"; render(); pulseAmbient(); };
+      boxAmount.onclick = () => { state.balanceMode = false; state.field = "amount"; render(); pulseAmbient(); };
 
       const trackedActions = new Set();
       const trackWidgetAction = (action) => {
@@ -793,6 +1334,7 @@
             state.amount += d;
           }
           render();
+          pulseAmbient();
         };
       });
 
@@ -806,6 +1348,7 @@
           state.amount = state.amount.slice(0, -1);
         }
         render();
+        pulseAmbient();
       };
 
       pills.forEach((p) => {
@@ -814,6 +1357,7 @@
           state.balanceMode = false;
           state.amount = p.dataset.amt;
           render();
+          pulseAmbient();
         };
       });
 
@@ -821,6 +1365,7 @@
         trackWidgetAction("clear");
         state.phone = ""; state.label = ""; state.amount = ""; state.field = "phone"; state.balanceMode = false;
         render();
+        pulseAmbient();
       };
 
       $("btnSamplePaste").onclick = () => {
@@ -852,6 +1397,32 @@
         else if (!state.amount) state.field = "amount";
         render(); pulseCode();
       };
+
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;
+        if (/^[0-9]$/.test(e.key)) {
+          const keyBtn = document.querySelector(`[data-digit="${e.key}"]`);
+          if (keyBtn) {
+            e.preventDefault();
+            flashKey(keyBtn);
+            keyBtn.click();
+          }
+        } else if (e.key === "Backspace") {
+          const backBtn = $("btnBack");
+          if (backBtn) {
+            e.preventDefault();
+            flashKey(backBtn);
+            backBtn.click();
+          }
+        } else if (e.key === "Escape") {
+          const clearBtn = $("btnClear");
+          if (clearBtn) {
+            flashKey(clearBtn);
+            clearBtn.click();
+          }
+        }
+      });
 
       render();
     })();
