@@ -13,10 +13,12 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.cashquick.ussd.R
+import com.cashquick.ussd.analytics.PostHogClient
 import com.cashquick.ussd.data.ContactsStore
 import com.cashquick.ussd.data.WidgetDraftStore
 import com.cashquick.ussd.domain.AmountResult
 import com.cashquick.ussd.domain.ContactsStateReducer
+import com.cashquick.ussd.domain.EgyptianCarrier
 import com.cashquick.ussd.domain.EgyptianPhoneParser
 import com.cashquick.ussd.domain.PhoneParseResult
 import com.cashquick.ussd.domain.UssdCodeBuilder
@@ -68,6 +70,7 @@ class WidgetActionActivity : AppCompatActivity() {
                 finishSilently()
             }
             ACTION_WIDGET_BALANCE -> {
+                PostHogClient.track(this, "balance_checked", mapOf("source" to "widget"))
                 dialOrCopyFallback(UssdCodeBuilder.buildBalanceCode())
                 finishSilently()
             }
@@ -204,6 +207,14 @@ class WidgetActionActivity : AppCompatActivity() {
 
         draftStore.clear()
         QuickTransferWidgetProvider.refreshAll(this)
+        PostHogClient.track(
+            this,
+            "transfer_initiated",
+            mapOf(
+                "source" to "widget",
+                "carrier" to if (phoneResult.carrier == EgyptianCarrier.VODAFONE) "vodafone" else "other"
+            )
+        )
         dialOrCopyFallback(code)
     }
 

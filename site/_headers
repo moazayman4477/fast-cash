@@ -1,7 +1,11 @@
+/update.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: no-store, no-cache, must-revalidate
+
 /FastCash.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment; filename="FastCash.apk"
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=300
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

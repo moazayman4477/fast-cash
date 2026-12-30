@@ -69,4 +69,59 @@
     <string name="dialog_rename">تعديل الاسم</string>
     <string name="dialog_clear_recents_title">مسح الأخيرة؟</string>
     <string name="dialog_clear_recents_message">سيتم حذف جميع الأرقام من قائمة الأخيرة (لن تتأثر المفضلة).</string>
+
+    <string name="cd_about_updates">عن المطوّر والتحديثات</string>
+    <string name="cd_close">إغلاق</string>
+    <string name="about_version_format">&#x2066;v%1$s&#x2069;</string>
+    <string name="about_updates_title">التحديثات</string>
+    <string name="about_developer_eyebrow">عن المطوّر</string>
+    <string name="about_developer_name">معاذ أيمن</string>
+    <string name="about_developer_role">UI/UX Designer &amp; Developer</string>
+    <string name="about_linkedin_label">LinkedIn</string>
+    <string name="about_linkedin_value">linkedin.com/in/moaz-ux</string>
+    <string name="about_linkedin_url">https://www.linkedin.com/in/moaz-ux/</string>
+    <string name="about_whatsapp_label">واتساب</string>
+    <string name="about_whatsapp_value">&#x2066;01060057516&#x2069;</string>
+    <string name="about_whatsapp_url">https://wa.me/201060057516</string>
+    <string name="about_email_label">البريد الإلكتروني</string>
+    <string name="about_email_value">moazayman@email.com</string>
+    <string name="about_email_raw">moazayman@email.com</string>
+    <string name="toast_link_copied">تم النسخ: &#x2066;%1$s&#x2069;</string>
+
+    <string name="update_mode_auto">تحميل تلقائي</string>
+    <string name="update_mode_notify">إشعار فقط</string>
+    <string name="update_install_hint">أندرويد يتطلب ضغطة تأكيد واحدة لإتمام التثبيت.</string>
+    <string name="update_status_idle">تحقق من توفر إصدارات أحدث في أي وقت.</string>
+    <string name="update_status_checking">جاري فحص التحديثات…</string>
+    <string name="update_status_up_to_date">التطبيق على أحدث إصدار</string>
+    <string name="update_status_available">يتوفر تحديث جديد: &#x2066;v%1$s&#x2069;</string>
+    <string name="update_status_downloading">جاري تحميل التحديث &#x2066;v%1$s&#x2069;…</string>
+    <string name="update_status_ready">التحديث &#x2066;v%1$s&#x2069; جاهز للتثبيت</string>
+    <string name="update_progress_format">&#x2066;%1$d%%&#x2069;</string>
+    <string name="update_btn_check">فحص التحديثات الآن</string>
+    <string name="update_btn_checking">جاري الفحص…</string>
+    <string name="update_btn_download">تحميل وتثبيت</string>
+    <string name="update_btn_downloading">جاري التحميل…</string>
+    <string name="update_btn_install">تثبيت الآن</string>
+    <string name="update_btn_enable_notifs">تفعيل إشعارات التحديث</string>
+    <string name="update_err_network">تعذّر الاتصال بخادم التحديثات. حاول مرة أخرى.</string>
+    <string name="update_err_verify">تعذّر التحقق من سلامة ملف التحديث.</string>
+    <string name="update_err_signature">توقيع الإصدار الجديد مختلف. إذا كنت على نسخة تجريبية قديمة، ثبّت التحديث من الموقع مرة واحدة.</string>
+    <string name="update_err_generic">تعذّر قراءة بيانات التحديث.</string>
+    <string name="update_err_no_installer">لم يُعثر على مثبّت التطبيقات على الجهاز.</string>
+
+    <string name="dialog_notif_rationale_title">إشعارات التحديث</string>
+    <string name="dialog_notif_rationale_msg">اسمح بالإشعارات لتنبيهك عند توفر إصدار جديد أو جاهزية التحديث للتثبيت.</string>
+    <string name="dialog_notif_settings_msg">الإشعارات معطّلة لهذا التطبيق. يمكنك تفعيلها من إعدادات التطبيق.</string>
+    <string name="dialog_unknown_sources_title">السماح بتثبيت التحديث</string>
+    <string name="dialog_unknown_sources_msg">لتثبيت تحديثات Fast Cash مباشرة من داخل التطبيق، فعّل خيار «السماح من هذا المصدر» ثم اضغط تثبيت الآن.</string>
+    <string name="dialog_allow">متابعة</string>
+    <string name="dialog_open_settings">فتح الإعدادات</string>
+
+    <string name="notif_channel_updates_name">تحديثات Fast Cash</string>
+    <string name="notif_channel_updates_desc">تنبيهات توفر وجاهزية تحديثات التطبيق</string>
+    <string name="notif_update_available_title">يتوفر تحديث جديد &#x2066;v%1$s&#x2069;</string>
+    <string name="notif_update_available_body">اضغط لفتح Fast Cash وتحميل الإصدار الجديد.</string>
+    <string name="notif_update_ready_title">تحديث &#x2066;v%1$s&#x2069; جاهز للتثبيت</string>
+    <string name="notif_update_ready_body">اضغط لإتمام التثبيت بضغطة واحدة.</string>
 </resources>

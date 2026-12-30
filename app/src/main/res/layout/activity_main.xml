@@ -37,6 +37,35 @@
                 android:textColor="@color/text_primary"
                 android:textSize="20sp" />
 
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp">
+
+                <ImageButton
+                    android:id="@+id/btnAbout"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_circle_surface"
+                    android:contentDescription="@string/cd_about_updates"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:padding="13dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_info" />
+
+                <View
+                    android:id="@+id/viewUpdateBadge"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginEnd="7dp"
+                    android:background="@drawable/bg_badge_dot_red"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+            </FrameLayout>
+
             <ImageButton
                 android:id="@+id/btnBalance"
                 android:layout_width="48dp"

@@ -1,14 +1,18 @@
 package com.cashquick.ussd.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.text.Editable
 import android.text.InputFilter
 import android.text.TextWatcher
@@ -28,6 +32,7 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.cashquick.ussd.R
+import com.cashquick.ussd.analytics.PostHogClient
 import com.cashquick.ussd.data.ContactsStore
 import com.cashquick.ussd.domain.AmountResult
 import com.cashquick.ussd.domain.ContactsState
@@ -37,9 +42,14 @@ import com.cashquick.ussd.domain.EgyptianPhoneParser
 import com.cashquick.ussd.domain.FavoriteActionResult
 import com.cashquick.ussd.domain.PhoneParseResult
 import com.cashquick.ussd.domain.SavedContact
+import com.cashquick.ussd.domain.UpdateManifest
+import com.cashquick.ussd.domain.UpdateState
 import com.cashquick.ussd.domain.UssdCodeBuilder
 import com.cashquick.ussd.integration.AppShortcutManager
 import com.cashquick.ussd.integration.QuickTransferWidgetProvider
+import com.cashquick.ussd.update.InstallLaunchResult
+import com.cashquick.ussd.update.UpdateManager
+import com.cashquick.ussd.update.UpdateNotifier
 
 class MainActivity : AppCompatActivity() {
 
@@ -53,6 +63,8 @@ class MainActivity : AppCompatActivity() {
     private var mediumTypeface: Typeface? = null
     private var boldTypeface: Typeface? = null
 
+    private lateinit var btnAbout: ImageButton
+    private lateinit var viewUpdateBadge: View
     private lateinit var btnBalance: ImageButton
     private lateinit var etPhone: EditText
     private lateinit var etAmount: EditText
@@ -78,6 +90,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var containerRecents: LinearLayout
     private lateinit var btnClearRecents: ImageButton
 
+    private lateinit var aboutUpdatesDialog: AboutUpdatesDialog
+    private var pendingInstallManifest: UpdateManifest? = null
+
+    private val updateBadgeListener: (UpdateState) -> Unit = {
+        updateBadgeVisibility()
+    }
+
     private val contactPickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -86,24 +105,70 @@ class MainActivity : AppCompatActivity() {
         readPickedContact(uri)
     }
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        aboutUpdatesDialog.refreshNotificationButton()
+        if (!isGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        ) {
+            showOpenNotificationSettingsDialog()
+        }
+    }
+
+    private val unknownSourcesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val manifest = pendingInstallManifest
+        pendingInstallManifest = null
+        if (manifest != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            packageManager.canRequestPackageInstalls()
+        ) {
+            handleInstallRequest(manifest)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
         setContentView(R.layout.activity_main)
         store = ContactsStore(this)
+        aboutUpdatesDialog = AboutUpdatesDialog(
+            activity = this,
+            onRequestInstall = ::handleInstallRequest,
+            onRequestNotifications = ::requestUpdateNotificationsPermission
+        )
         bindViews()
         setupInputHandlers()
         setupButtons()
         reloadContactsAndRender()
         AppShortcutManager.syncFavorites(this, contactsState.favorites)
+        UpdateManager.addListener(updateBadgeListener)
+        UpdateManager.schedulePeriodicCheck(this)
+        updateBadgeVisibility()
+        val launchSource = resolveLaunchSource(intent)
         if (savedInstanceState == null) {
             handleIncomingIntent(intent)
         }
+        PostHogClient.trackSessionLifecycle(
+            context = this,
+            source = launchSource,
+            favoritesCount = contactsState.favorites.size
+        )
     }
 
     override fun onResume() {
         super.onResume()
         reloadContactsAndRender()
+        updateBadgeVisibility()
+        aboutUpdatesDialog.refreshNotificationButton()
+        UpdateManager.checkAsync(this, force = false)
+        PostHogClient.flushAsync(this)
+    }
+
+    override fun onDestroy() {
+        UpdateManager.removeListener(updateBadgeListener)
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -113,6 +178,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        btnAbout = findViewById(R.id.btnAbout)
+        viewUpdateBadge = findViewById(R.id.viewUpdateBadge)
         btnBalance = findViewById(R.id.btnBalance)
         etPhone = findViewById(R.id.etPhone)
         etAmount = findViewById(R.id.etAmount)
@@ -144,6 +211,7 @@ class MainActivity : AppCompatActivity() {
         containerRecents = findViewById(R.id.containerRecents)
         btnClearRecents = findViewById(R.id.btnClearRecents)
 
+        TooltipCompat.setTooltipText(btnAbout, getString(R.string.cd_about_updates))
         TooltipCompat.setTooltipText(btnBalance, getString(R.string.tooltip_balance))
         TooltipCompat.setTooltipText(btnClearPhone, getString(R.string.cd_clear))
         TooltipCompat.setTooltipText(btnStar, getString(R.string.cd_favorite))
@@ -221,7 +289,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
+        btnAbout.setOnClickListener {
+            aboutUpdatesDialog.show()
+        }
+
         btnBalance.setOnClickListener {
+            PostHogClient.track(this, "balance_checked", mapOf("source" to "app"))
             dialOrCopyFallback(UssdCodeBuilder.buildBalanceCode())
         }
 
@@ -251,6 +324,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIncomingIntent(incoming: Intent?) {
         if (incoming == null) return
+        if (incoming.getBooleanExtra(EXTRA_OPEN_ABOUT_UPDATES, false)) {
+            incoming.removeExtra(EXTRA_OPEN_ABOUT_UPDATES)
+            aboutUpdatesDialog.show()
+            return
+        }
         when (incoming.action) {
             Intent.ACTION_SEND -> {
                 val isPlainText = incoming.type?.substringBefore(';')?.trim()
@@ -384,6 +462,7 @@ class MainActivity : AppCompatActivity() {
         if (ContactsStateReducer.isFavorite(contactsState, number)) {
             contactsState = store.removeFavorite(number)
             onContactsStateMutated(favoritesChanged = true)
+            PostHogClient.track(this, "favorite_removed", mapOf("favorites_count" to contactsState.favorites.size))
             showToast(getString(R.string.toast_favorite_removed))
         } else {
             val suggested = attachedContactLabel.ifBlank {
@@ -408,6 +487,7 @@ class MainActivity : AppCompatActivity() {
             .setView(view)
             .setPositiveButton(R.string.dialog_save) { _, _ ->
                 val label = input.text.toString().trim()
+                val alreadyFav = ContactsStateReducer.isFavorite(contactsState, number)
                 when (val result = store.saveFavorite(number, label)) {
                     is FavoriteActionResult.Updated -> {
                         contactsState = result.state
@@ -416,6 +496,13 @@ class MainActivity : AppCompatActivity() {
                             syncAttachedLabelWithPhone(etPhone.text.toString())
                         }
                         onContactsStateMutated(favoritesChanged = true)
+                        if (!alreadyFav) {
+                            PostHogClient.track(
+                                this,
+                                "favorite_saved",
+                                mapOf("favorites_count" to contactsState.favorites.size)
+                            )
+                        }
                         showToast(getString(R.string.toast_favorite_saved))
                     }
                     FavoriteActionResult.LimitReached -> {
@@ -439,6 +526,14 @@ class MainActivity : AppCompatActivity() {
             amount = validAmount.normalized
         )
         onContactsStateMutated(favoritesChanged = contactsState.favorites != previousFavorites)
+        PostHogClient.track(
+            this,
+            "transfer_initiated",
+            mapOf(
+                "source" to "app",
+                "carrier" to if (validPhone.carrier == EgyptianCarrier.VODAFONE) "vodafone" else "other"
+            )
+        )
         dialOrCopyFallback(code)
     }
 
@@ -447,6 +542,7 @@ class MainActivity : AppCompatActivity() {
         val (validPhone, validAmount) = codePair
         val code = UssdCodeBuilder.buildTransferCode(validPhone.normalized, validAmount.normalized)
         copyToClipboard(code)
+        PostHogClient.track(this, "ussd_copied", mapOf("source" to "app"))
         showToast(getString(R.string.toast_copied, code))
     }
 
@@ -758,6 +854,7 @@ class MainActivity : AppCompatActivity() {
                 if (ContactsStateReducer.isFavorite(contactsState, rec.number)) {
                     contactsState = store.removeFavorite(rec.number)
                     onContactsStateMutated(favoritesChanged = true)
+                    PostHogClient.track(this, "favorite_removed", mapOf("favorites_count" to contactsState.favorites.size))
                     showToast(getString(R.string.toast_favorite_removed))
                 } else {
                     showFavoriteLabelDialog(
@@ -785,6 +882,7 @@ class MainActivity : AppCompatActivity() {
                     1 -> {
                         contactsState = store.removeFavorite(fav.number)
                         onContactsStateMutated(favoritesChanged = true)
+                        PostHogClient.track(this, "favorite_removed", mapOf("favorites_count" to contactsState.favorites.size))
                         showToast(getString(R.string.toast_favorite_removed))
                     }
                 }
@@ -833,10 +931,102 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
+    private fun updateBadgeVisibility() {
+        if (!::viewUpdateBadge.isInitialized) return
+        viewUpdateBadge.visibility = if (UpdateManager.hasActionableUpdate(this)) View.VISIBLE else View.GONE
+    }
+
+    private fun resolveLaunchSource(incoming: Intent?): String {
+        if (incoming == null) return "launcher"
+        if (incoming.getBooleanExtra(EXTRA_OPEN_ABOUT_UPDATES, false)) return "notification"
+        if (incoming.action == Intent.ACTION_SEND) return "share"
+        if (incoming.action == "com.cashquick.ussd.widget.ACTION_OPEN_FROM_WIDGET") return "widget"
+        if (incoming.hasExtra(EXTRA_PREFILL_NUMBER) || incoming.getBooleanExtra(EXTRA_FOCUS_PHONE, false)) {
+            return "shortcut"
+        }
+        return "launcher"
+    }
+
+    private fun handleInstallRequest(manifest: UpdateManifest) {
+        when (UpdateManager.launchInstall(this, manifest)) {
+            InstallLaunchResult.Launched -> Unit
+            InstallLaunchResult.NeedsUnknownSourcesPermission -> {
+                pendingInstallManifest = manifest
+                val builder = AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_unknown_sources_title)
+                    .setMessage(R.string.dialog_unknown_sources_msg)
+                    .setPositiveButton(R.string.dialog_open_settings) { _, _ ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            val settingsIntent = Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName")
+                            )
+                            try {
+                                unknownSourcesLauncher.launch(settingsIntent)
+                            } catch (_: ActivityNotFoundException) {
+                                showToast(getString(R.string.update_err_no_installer))
+                            }
+                        }
+                    }
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                showRtlDialog(builder)
+            }
+            InstallLaunchResult.MissingFile -> {
+                UpdateManager.startDownloadAsync(this, manifest, auto = false)
+            }
+            InstallLaunchResult.NoInstaller -> {
+                showToast(getString(R.string.update_err_no_installer))
+            }
+        }
+    }
+
+    private fun requestUpdateNotificationsPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        when {
+            checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED -> {
+                UpdateNotifier.ensureChannel(this)
+                aboutUpdatesDialog.refreshNotificationButton()
+            }
+            shouldShowRequestPermissionRationale(permission) -> {
+                val builder = AlertDialog.Builder(this)
+                    .setTitle(R.string.dialog_notif_rationale_title)
+                    .setMessage(R.string.dialog_notif_rationale_msg)
+                    .setPositiveButton(R.string.dialog_allow) { _, _ ->
+                        notificationPermissionLauncher.launch(permission)
+                    }
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                showRtlDialog(builder)
+            }
+            else -> {
+                notificationPermissionLauncher.launch(permission)
+            }
+        }
+    }
+
+    private fun showOpenNotificationSettingsDialog() {
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_notif_rationale_title)
+            .setMessage(R.string.dialog_notif_settings_msg)
+            .setPositiveButton(R.string.dialog_open_settings) { _, _ ->
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", packageName, null)
+                }
+                try {
+                    startActivity(intent)
+                } catch (_: ActivityNotFoundException) {
+                    Unit
+                }
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+        showRtlDialog(builder)
+    }
+
     companion object {
         const val EXTRA_PREFILL_NUMBER = "extra_prefill_number"
         const val EXTRA_PREFILL_LABEL = "extra_prefill_label"
         const val EXTRA_PREFILL_AMOUNT = "extra_prefill_amount"
         const val EXTRA_FOCUS_PHONE = "extra_focus_phone"
+        const val EXTRA_OPEN_ABOUT_UPDATES = "extra_open_about_updates"
     }
 }

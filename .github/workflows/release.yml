@@ -1,0 +1,159 @@
+name: Release & Publish Fast Cash
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_notes_ar:
+        description: "ملاحظات الإصدار بالعربي (اختياري)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+      POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: Verify signing secrets and decode release keystore
+        id: keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$RELEASE_STORE_PASSWORD" ] || [ -z "$RELEASE_KEY_ALIAS" ] || [ -z "$RELEASE_KEY_PASSWORD" ]; then
+            echo "::error::Missing release signing secrets (RELEASE_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/fastcash-release.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          echo "path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed release APK
+        env:
+          RELEASE_STORE_FILE: ${{ steps.keystore.outputs.path }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --console=plain
+
+      - name: Verify APK signature and extract metadata
+        id: meta
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Release APK not found at $APK"
+            exit 1
+          fi
+          BUILD_TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK"
+          VERSION_CODE="$(grep -oE 'versionCode\s*=\s*[0-9]+' app/build.gradle.kts | head -n1 | grep -oE '[0-9]+')"
+          VERSION_NAME="$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)"/\1/')"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          SIZE_BYTES="$(wc -c < "$APK" | tr -d ' ')"
+          RELEASED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "size_bytes=$SIZE_BYTES" >> "$GITHUB_OUTPUT"
+          echo "released_at=$RELEASED_AT" >> "$GITHUB_OUTPUT"
+          cp "$APK" "$RUNNER_TEMP/FastCash.apk"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.meta.outputs.version_name) }}
+          RELEASE_NOTES_AR: ${{ inputs.release_notes_ar }}
+        run: |
+          NOTES="${RELEASE_NOTES_AR:-تحديث Fast Cash v${{ steps.meta.outputs.version_name }}}"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$RUNNER_TEMP/FastCash.apk" --clobber
+          else
+            gh release create "$TAG_NAME" "$RUNNER_TEMP/FastCash.apk" \
+              --title "Fast Cash v${{ steps.meta.outputs.version_name }}" \
+              --notes "$NOTES"
+          fi
+
+      - name: Update site APK, manifest, and version label on main
+        env:
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          SHA256: ${{ steps.meta.outputs.sha256 }}
+          SIZE_BYTES: ${{ steps.meta.outputs.size_bytes }}
+          RELEASED_AT: ${{ steps.meta.outputs.released_at }}
+          RELEASE_NOTES_AR: ${{ inputs.release_notes_ar }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+
+          cp "$RUNNER_TEMP/FastCash.apk" site/FastCash.apk
+
+          python3 - <<'PY'
+          import json, os, re
+          version_code = int(os.environ["VERSION_CODE"])
+          version_name = os.environ["VERSION_NAME"]
+          sha256 = os.environ["SHA256"].lower()
+          size_bytes = int(os.environ["SIZE_BYTES"])
+          released_at = os.environ["RELEASED_AT"]
+          notes = os.environ.get("RELEASE_NOTES_AR", "").strip() or f"تحديث جديد v{version_name} مع تحسينات في الأداء والاستقرار."
+
+          manifest = {
+              "versionCode": version_code,
+              "versionName": version_name,
+              "apkUrl": f"https://fast-cash-dy6.pages.dev/FastCash.apk?v={version_code}",
+              "sha256": sha256,
+              "sizeBytes": size_bytes,
+              "releaseNotesAr": notes,
+              "releasedAt": released_at,
+          }
+          with open("site/update.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+
+          with open("site/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          html = re.sub(r"Android · v[0-9]+\.[0-9]+\.[0-9]+", f"Android · v{version_name}", html)
+          html = re.sub(r'app_version:\s*"[^"]+"', f'app_version: "{version_name}"', html)
+          html = re.sub(r'version:\s*"[^"]+",\s*source:\s*"hero_cta"', f'version: "{version_name}", source: "hero_cta"', html)
+          with open("site/index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          PY
+
+          git add site/FastCash.apk site/update.json site/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): publish Fast Cash v${VERSION_NAME} (${VERSION_CODE})"
+            git push origin main
+          fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/fastcash-release.jks"
