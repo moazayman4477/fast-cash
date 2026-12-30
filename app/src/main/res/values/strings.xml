@@ -60,7 +60,7 @@
     <string name="err_phone_prefix">رقم مصري غير صحيح (يجب أن يبدأ بـ 010 أو 011 أو 012 أو 015)</string>
     <string name="err_phone_length">الرقم يجب أن يتكون من 11 رقماً</string>
     <string name="err_amount_empty">أدخل المبلغ أولاً</string>
-    <string name="err_amount_zero">يجب أن يكون المبلغ 1 جنيه على الأقل</string>
+    <string name="err_amount_zero">يجب أن يكون المبلغ 5 جنيه على الأقل</string>
 
     <string name="toast_copied">تم نسخ الكود: &#x2066;%1$s&#x2069;</string>
     <string name="toast_no_dialer_copied">لم يُعثر على تطبيق الهاتف؛ تم نسخ الكود للحافظة</string>

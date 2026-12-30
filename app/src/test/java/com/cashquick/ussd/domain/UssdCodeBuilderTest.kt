@@ -7,9 +7,15 @@ import org.junit.Test
 class UssdCodeBuilderTest {
 
     @Test
-    fun acceptsSmallPositiveAmountsIncludingOnePoundWithoutRestriction() {
-        assertEquals(AmountResult.Valid("1"), UssdCodeBuilder.validateAmount("1"))
-        assertEquals(AmountResult.Valid("3"), UssdCodeBuilder.validateAmount("٣"))
+    fun rejectsAmountsBelowFivePoundsAndAcceptsFiveOrMore() {
+        assertEquals(AmountResult.InvalidZero, UssdCodeBuilder.validateAmount("1"))
+        assertEquals(AmountResult.InvalidZero, UssdCodeBuilder.validateAmount("٣"))
+        assertEquals(AmountResult.InvalidZero, UssdCodeBuilder.validateAmount("4"))
+        assertEquals(AmountResult.InvalidZero, UssdCodeBuilder.validateAmount("٠٠٤"))
+        assertEquals(AmountResult.InvalidZero, UssdCodeBuilder.validateAmount("4.99"))
+        assertEquals(AmountResult.Valid("5"), UssdCodeBuilder.validateAmount("5"))
+        assertEquals(AmountResult.Valid("5"), UssdCodeBuilder.validateAmount("٥"))
+        assertEquals(AmountResult.Valid("5"), UssdCodeBuilder.validateAmount("5.00"))
     }
 
     @Test

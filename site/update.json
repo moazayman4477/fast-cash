@@ -1,9 +1,9 @@
 {
-  "versionCode": 7,
-  "versionName": "1.2.2",
-  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=7",
-  "sha256": "b2a03f091a9063f53c717e256cde6f3d2b2f42c946b2d52aa3db6126bbb4c3fd",
-  "sizeBytes": 1231447,
-  "releaseNotesAr": "• إصلاح مشكلة تحميل الـ Widget على أندرويد 9\n• تبسيط بنية الـ Widget لضمان إعادة التحميل بعد التحديث\n• الحفاظ على التصميم الجديد والمميزات كاملة",
-  "releasedAt": "2026-12-30T20:46:09Z"
+  "versionCode": 8,
+  "versionName": "1.2.3",
+  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=8",
+  "sha256": "bc77e844b3f2afc08bd3f89e40fe281edc713872000f286ea8972b3de4014a11",
+  "sizeBytes": 1231718,
+  "releaseNotesAr": "• تحديد حد أدنى للتحويل 5 جنيهات لمنع التحويلات الأقل\n• تحديث عرض الويدجت وجدول المقارنة والمميزات في الموقع",
+  "releasedAt": "2026-12-30T21:39:37Z"
 }

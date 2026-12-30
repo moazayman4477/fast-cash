@@ -175,13 +175,15 @@ class WidgetDraftReducerTest {
     }
 
     @Test
-    fun isReadyToDial_requiresValidEgyptianPhoneAndPositiveAmount() {
+    fun isReadyToDial_requiresValidEgyptianPhoneAndMinimumFivePoundAmount() {
         assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState()))
         assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01060575945")))
         assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "0106057594", amountDigits = "100")))
         assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01960575945", amountDigits = "100")))
         assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01060575945", amountDigits = "0")))
-        assertTrue(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01060575945", amountDigits = "1")))
+        assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01060575945", amountDigits = "1")))
+        assertFalse(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01060575945", amountDigits = "4")))
+        assertTrue(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01060575945", amountDigits = "5")))
         assertTrue(WidgetDraftReducer.isReadyToDial(WidgetDraftState(phoneDigits = "01512345678", amountDigits = "1000")))
     }
 

@@ -8,6 +8,7 @@ sealed class AmountResult {
 
 object UssdCodeBuilder {
 
+    const val MIN_AMOUNT = 5
     const val MAX_AMOUNT_DIGITS = 7
     private const val TRANSFER_PREFIX = "*9*7*"
     private const val BALANCE_CODE = "*9*13#"
@@ -28,10 +29,12 @@ object UssdCodeBuilder {
 
     fun validateAmount(raw: String): AmountResult {
         val normalized = normalizeAmount(raw)
-        return when {
-            normalized.isEmpty() -> AmountResult.Empty
-            normalized == "0" -> AmountResult.InvalidZero
-            else -> AmountResult.Valid(normalized)
+        if (normalized.isEmpty()) return AmountResult.Empty
+        val numeric = normalized.toLongOrNull() ?: return AmountResult.Empty
+        return if (numeric < MIN_AMOUNT) {
+            AmountResult.InvalidZero
+        } else {
+            AmountResult.Valid(normalized)
         }
     }
 
