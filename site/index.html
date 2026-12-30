@@ -422,8 +422,8 @@
       display: flex;
       align-items: center;
       scroll-margin-top: 24px;
-      padding-block-start: clamp(20px, 3.2vh, 40px);
-      padding-block-end: calc(clamp(40px, 6.2vh, 72px) + env(safe-area-inset-bottom, 0px));
+      padding-block-start: clamp(16px, 2.6vh, 32px);
+      padding-block-end: clamp(20px, 3.2vh, 40px);
     }
 
     main:focus {
@@ -926,6 +926,128 @@
       color: var(--brand-code);
     }
 
+    /* ============================================================
+       QUIET EDITORIAL DEVELOPER COLOPHON FOOTER
+       ============================================================ */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      padding-block-start: 0;
+      padding-block-end: calc(clamp(20px, 3vh, 30px) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .footer-rule {
+      height: 1px;
+      width: 100%;
+      margin-block-end: clamp(16px, 2.2vh, 22px);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--stroke) 14%,
+        var(--stroke) 86%,
+        transparent 100%
+      );
+    }
+
+    .colophon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px 28px;
+    }
+
+    .dev-identity {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .dev-eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .dev-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dev-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--dot-sep);
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    .dev-role {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.005em;
+    }
+
+    .dev-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+    }
+
+    .dev-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      touch-action: manipulation;
+      transition: color 150ms var(--ease-ui);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dev-link svg {
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: color 150ms var(--ease-ui);
+    }
+
+    .dev-link-val {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .dev-link:hover {
+        color: var(--ink);
+      }
+
+      .dev-link:hover svg {
+        color: var(--brand-accent);
+      }
+    }
+
+    .dev-link:focus-visible {
+      outline: 2px solid var(--brand-accent);
+      outline-offset: 3px;
+    }
+
     /* Crisp Keyboard Focus States */
     .w-field:focus-visible,
     .w-icon-btn:focus-visible,
@@ -960,7 +1082,9 @@
       .w-pill,
       .w-key,
       .status-led,
-      .live-code {
+      .live-code,
+      .dev-link,
+      .dev-link svg {
         transition: none;
       }
 
@@ -994,7 +1118,7 @@
       main {
         align-items: flex-start;
         padding-block-start: 22px;
-        padding-block-end: calc(28px + env(safe-area-inset-bottom, 0px));
+        padding-block-end: 26px;
       }
 
       .hero {
@@ -1071,6 +1195,63 @@
 
       .w-key {
         height: 46px;
+      }
+
+      .site-footer {
+        padding-block-start: 4px;
+        padding-block-end: calc(32px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .footer-rule {
+        margin-block-end: 22px;
+      }
+
+      .colophon {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+      }
+
+      .dev-identity {
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .dev-sep {
+        display: none;
+      }
+
+      .dev-name {
+        font-size: 15px;
+      }
+
+      .dev-role {
+        font-size: 12.5px;
+      }
+
+      .dev-links {
+        width: 100%;
+        max-width: 350px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .dev-link {
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-bottom) 100%);
+        border: 1px solid var(--stroke);
+        font-size: 13px;
+      }
+
+      .dev-link svg {
+        width: 16px;
+        height: 16px;
       }
     }
   </style>
@@ -1219,6 +1400,49 @@
       </section>
     </div>
   </main>
+
+  <footer class="site-footer" aria-label="عن المطوّر">
+    <div class="shell">
+      <div class="footer-rule" aria-hidden="true"></div>
+      <div class="colophon">
+        <div class="dev-identity">
+          <span class="dev-eyebrow">عن المطوّر</span>
+          <span class="dev-sep" aria-hidden="true"></span>
+          <span class="dev-name">معاذ أيمن</span>
+          <span class="dev-sep" aria-hidden="true"></span>
+          <span class="dev-role" translate="no">UI/UX Designer &amp; Developer</span>
+        </div>
+
+        <nav class="dev-links" aria-label="روابط التواصل مع المطوّر">
+          <a class="dev-link" href="https://www.linkedin.com/in/moaz-ux/" target="_blank" rel="noopener noreferrer" data-dev-channel="linkedin" aria-label="LinkedIn: linkedin.com/in/moaz-ux">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6,3H18A3,3 0 0,1 21,6V18A3,3 0 0,1 18,21H6A3,3 0 0,1 3,18V6A3,3 0 0,1 6,3Z" />
+              <path d="M8,11V16.5" />
+              <circle cx="8" cy="7.5" r="0.75" fill="currentColor" />
+              <path d="M12,16.5V11M12,13.2C12,11.6 13.3,10.8 14.6,10.8C15.9,10.8 16.8,11.6 16.8,13.2V16.5" />
+            </svg>
+            <span class="dev-link-val" translate="no">linkedin.com/in/moaz-ux</span>
+          </a>
+
+          <a class="dev-link" href="https://wa.me/201060057516" target="_blank" rel="noopener noreferrer" data-dev-channel="whatsapp" aria-label="واتساب: 01060057516">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5,11.8A8.5,8.5 0 0,1 8.1,19.4L3.5,20.5L4.7,16.1A8.5,8.5 0 1,1 20.5,11.8Z" />
+              <path stroke-width="1.5" d="M9.3,8.9C9.1,8.5 8.8,8.5 8.5,8.5C8.2,8.5 7.9,8.7 7.8,9.1C7.6,9.8 7.8,11.1 9.1,12.7C10.5,14.3 12.1,15 13.2,15.3C13.9,15.5 14.5,15.4 14.9,15C15.2,14.7 15.3,14.4 15.1,14.1L14.2,13.4C14,13.2 13.7,13.2 13.5,13.4L13,13.9C12.7,14.1 12.1,13.9 11.2,13.1C10.4,12.3 10.1,11.7 10.2,11.4L10.6,10.8C10.8,10.6 10.8,10.3 10.6,10.1L9.3,8.9Z" />
+            </svg>
+            <span class="dev-link-val" translate="no">01060057516</span>
+          </a>
+
+          <a class="dev-link" href="mailto:moazayman@email.com" data-dev-channel="email" aria-label="البريد الإلكتروني: moazayman@email.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5,6H19.5A1.5,1.5 0 0,1 21,7.5V16.5A1.5,1.5 0 0,1 19.5,18H4.5A1.5,1.5 0 0,1 3,16.5V7.5A1.5,1.5 0 0,1 4.5,6Z" />
+              <path d="M3.5,7.2L12,13.2L20.5,7.2" />
+            </svg>
+            <span class="dev-link-val" translate="no">moazayman@email.com</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </footer>
   </div>
 
   <script>
@@ -1317,6 +1541,16 @@
           } catch (_) {}
         });
       }
+
+      document.querySelectorAll("[data-dev-channel]").forEach((link) => {
+        link.addEventListener("click", () => {
+          try {
+            if (window.posthog && typeof window.posthog.capture === "function") {
+              window.posthog.capture("developer_link_clicked", { channel: link.dataset.devChannel });
+            }
+          } catch (_) {}
+        });
+      });
 
       document.querySelectorAll("[data-digit]").forEach((btn) => {
         btn.onclick = () => {
