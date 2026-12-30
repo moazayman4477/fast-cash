@@ -2,8 +2,8 @@
   "versionCode": 6,
   "versionName": "1.2.1",
   "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=6",
-  "sha256": "009ca7afe93f4020b9a172625503b56253895d8b12b9dc1b1a2cafd5c1fc50e7",
-  "sizeBytes": 1231650,
+  "sha256": "ee5135d85e42b70da0d82f80f65da024e986926b195f9c796aad08b96e285fd3",
+  "sizeBytes": 1231638,
   "releaseNotesAr": "• تثبيت تلقائي في الخلفية (أندرويد 12+)\n• زر لتفعيل التثبيت التلقائي مسبقاً\n• عرض ملاحظات التحديث في نقاط مختصرة\n• تحسينات الـ Widget: خانة أعرض، مسح الرقم فقط، تعديل سريع، ونسخ الكود",
-  "releasedAt": "2026-12-30T20:10:29Z"
+  "releasedAt": "2026-12-30T20:13:09Z"
 }
