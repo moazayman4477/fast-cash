@@ -63,7 +63,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                 return
             }
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                UpdateManager.onPackageReplaced(context)
+                runCatching { UpdateManager.onPackageReplaced(context) }
                 refreshAll(context)
                 return
             }
@@ -81,9 +81,11 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val draft = WidgetDraftStore(context).load()
-        for (widgetId in appWidgetIds) {
-            updateSingleWidget(context, appWidgetManager, widgetId, draft)
+        runCatching {
+            val draft = WidgetDraftStore(context).load()
+            for (widgetId in appWidgetIds) {
+                updateSingleWidget(context, appWidgetManager, widgetId, draft)
+            }
         }
     }
 
@@ -93,8 +95,10 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle
     ) {
-        val draft = WidgetDraftStore(context).load()
-        updateSingleWidget(context, appWidgetManager, appWidgetId, draft)
+        runCatching {
+            val draft = WidgetDraftStore(context).load()
+            updateSingleWidget(context, appWidgetManager, appWidgetId, draft)
+        }
     }
 
     override fun onDisabled(context: Context) {
@@ -170,7 +174,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             widgetId: Int,
             draft: WidgetDraftState
         ) {
-            val views = RemoteViews(context.packageName, R.layout.widget_quick_transfer)
+            val views = RemoteViews(context.packageName, R.layout.cash_widget_keypad)
 
             bindHeader(context, views, draft)
             bindDisplayBoxes(context, views, draft)
@@ -285,9 +289,9 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
 
             if (draft.phoneLabel.isNotBlank()) {
                 views.setTextViewText(R.id.tvWidgetPhoneLabel, draft.phoneLabel)
-                views.setViewVisibility(R.id.widgetPhoneLabelRow, View.VISIBLE)
+                views.setViewVisibility(R.id.tvWidgetPhoneLabel, View.VISIBLE)
             } else {
-                views.setViewVisibility(R.id.widgetPhoneLabelRow, View.GONE)
+                views.setViewVisibility(R.id.tvWidgetPhoneLabel, View.GONE)
             }
 
             if (draft.phoneDigits.isNotEmpty()) {
@@ -332,8 +336,12 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             draft: WidgetDraftState
         ) {
             if (draft.activeField == WidgetField.PHONE) {
-                views.setViewVisibility(R.id.widgetStripPhoneActions, View.VISIBLE)
-                views.setViewVisibility(R.id.widgetStripQuickAmounts, View.GONE)
+                views.setViewVisibility(R.id.widgetBtnPaste, View.VISIBLE)
+                views.setViewVisibility(R.id.widgetBtnContacts, View.VISIBLE)
+                views.setViewVisibility(R.id.widgetBtnFavorites, View.VISIBLE)
+                for (slotId in QUICK_SLOT_IDS) {
+                    views.setViewVisibility(slotId, View.GONE)
+                }
 
                 views.setOnClickPendingIntent(
                     R.id.widgetBtnPaste,
@@ -348,13 +356,15 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                     widgetActionPendingIntent(context, REQ_FAVORITES, WidgetActionActivity.ACTION_WIDGET_FAVORITES)
                 )
             } else {
-                views.setViewVisibility(R.id.widgetStripPhoneActions, View.GONE)
-                views.setViewVisibility(R.id.widgetStripQuickAmounts, View.VISIBLE)
+                views.setViewVisibility(R.id.widgetBtnPaste, View.GONE)
+                views.setViewVisibility(R.id.widgetBtnContacts, View.GONE)
+                views.setViewVisibility(R.id.widgetBtnFavorites, View.GONE)
 
                 for (index in QUICK_SLOT_IDS.indices) {
                     val slotId = QUICK_SLOT_IDS[index]
                     val amount = QUICK_AMOUNTS[index]
                     val selected = draft.amountDigits == amount
+                    views.setViewVisibility(slotId, View.VISIBLE)
                     views.setTextViewText(slotId, amount)
                     views.setInt(
                         slotId,

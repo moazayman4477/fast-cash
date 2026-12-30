@@ -11,42 +11,35 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="26dp"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:layoutDirection="rtl"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <ImageView
+            android:id="@+id/widgetStatusDot"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginStart="2dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_widget_dot_idle" />
+
+        <TextView
+            android:id="@+id/tvWidgetStatus"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center_vertical|start"
-            android:orientation="horizontal"
-            android:paddingStart="2dp"
-            android:paddingEnd="4dp">
-
-            <ImageView
-                android:id="@+id/widgetStatusDot"
-                android:layout_width="7dp"
-                android:layout_height="7dp"
-                android:contentDescription="@null"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_dot_idle" />
-
-            <TextView
-                android:id="@+id/tvWidgetStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/widget_status_brand"
-                android:textColor="@color/text_secondary"
-                android:textDirection="ltr"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_status_brand"
+            android:textColor="@color/text_secondary"
+            android:textDirection="ltr"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/widgetBtnCopy"
@@ -88,12 +81,12 @@
         android:layout_height="52dp"
         android:layout_marginTop="5dp"
         android:background="@drawable/bg_widget_field_active"
+        android:baselineAligned="false"
         android:contentDescription="@string/cd_widget_phone_box"
         android:gravity="center_vertical"
-        android:layoutDirection="rtl"
         android:orientation="horizontal"
         android:paddingStart="12dp"
-        android:paddingEnd="6dp">
+        android:paddingEnd="8dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -102,35 +95,20 @@
             android:gravity="center_vertical"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:id="@+id/widgetPhoneLabelRow"
+            <TextView
+                android:id="@+id/tvWidgetPhoneLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical|start"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="11dp"
-                    android:layout_height="11dp"
-                    android:contentDescription="@null"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_widget_person_accent" />
-
-                <TextView
-                    android:id="@+id/tvWidgetPhoneLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/brand_red_accent"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="start"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="@color/brand_red_accent"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tvWidgetPhone"
@@ -158,24 +136,17 @@
             android:scaleType="centerInside"
             android:src="@drawable/ic_widget_edit" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/widgetBtnClearPhone"
-            android:layout_width="28dp"
-            android:layout_height="36dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_widget_inline_clear"
             android:contentDescription="@string/cd_clear_phone"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:background="@drawable/bg_widget_inline_clear"
-                android:contentDescription="@null"
-                android:padding="5dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_clear_sm" />
-        </LinearLayout>
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_widget_clear_sm"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Row 3: Amount Pill + Context Actions (Paste/Contacts/Star on PHONE, 100/200/500/1000 on AMOUNT) -->
@@ -183,8 +154,8 @@
         android:layout_width="match_parent"
         android:layout_height="34dp"
         android:layout_marginTop="5dp"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:layoutDirection="rtl"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -194,7 +165,6 @@
             android:background="@drawable/bg_widget_pill"
             android:contentDescription="@string/cd_widget_amount_box"
             android:gravity="center"
-            android:layoutDirection="rtl"
             android:orientation="horizontal"
             android:paddingStart="6dp"
             android:paddingEnd="6dp">
@@ -222,184 +192,168 @@
                 android:maxLines="1"
                 android:text="@string/currency_egp_short"
                 android:textColor="@color/text_secondary"
-                android:textSize="9.5sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Phone-mode action chips -->
+        <!-- Phone-mode action chips (direct children to keep depth <= 4) -->
         <LinearLayout
-            android:id="@+id/widgetStripPhoneActions"
+            android:id="@+id/widgetBtnPaste"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="5dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_widget_chip_accent"
+            android:contentDescription="@string/cd_paste"
+            android:gravity="center"
             android:orientation="horizontal"
-            android:visibility="visible">
-
-            <LinearLayout
-                android:id="@+id/widgetBtnPaste"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_widget_chip_accent"
-                android:contentDescription="@string/cd_paste"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp">
-
-                <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:contentDescription="@null"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_widget_paste_accent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="@string/widget_chip_paste"
-                    android:textColor="@color/brand_red_accent"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widgetBtnContacts"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="5dp"
-                android:layout_weight="1.1"
-                android:background="@drawable/bg_widget_chip_accent"
-                android:contentDescription="@string/cd_contacts"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp">
-
-                <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:contentDescription="@null"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_widget_contacts_accent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="@string/widget_chip_contacts"
-                    android:textColor="@color/brand_red_accent"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
 
             <ImageView
-                android:id="@+id/widgetBtnFavorites"
-                android:layout_width="38dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="5dp"
-                android:background="@drawable/bg_widget_chip"
-                android:contentDescription="@string/cd_favorites_picker"
-                android:padding="9dp"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_widget_star_accent" />
+                android:src="@drawable/ic_widget_paste_accent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/widget_chip_paste"
+                android:textColor="@color/brand_red_accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Amount-mode quick pills -->
         <LinearLayout
-            android:id="@+id/widgetStripQuickAmounts"
+            android:id="@+id/widgetBtnContacts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1.1"
+            android:background="@drawable/bg_widget_chip_accent"
+            android:contentDescription="@string/cd_contacts"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_widget_contacts_accent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/widget_chip_contacts"
+                android:textColor="@color/brand_red_accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/widgetBtnFavorites"
+            android:layout_width="38dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_widget_chip"
+            android:contentDescription="@string/cd_favorites_picker"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_widget_star_accent" />
+
+        <!-- Amount-mode quick pills (direct children to keep depth <= 4) -->
+        <TextView
+            android:id="@+id/widgetQuick1"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="5dp"
             android:layout_weight="1"
-            android:orientation="horizontal"
-            android:visibility="gone">
+            android:background="@drawable/bg_widget_chip"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:text="@string/amount_100"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/widgetQuick1"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_widget_chip"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/amount_100"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+        <TextView
+            android:id="@+id/widgetQuick2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_widget_chip"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:text="@string/amount_200"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/widgetQuick2"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_widget_chip"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/amount_200"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+        <TextView
+            android:id="@+id/widgetQuick3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_widget_chip"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:text="@string/amount_500"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/widgetQuick3"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_widget_chip"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/amount_500"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widgetQuick4"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="3dp"
-                android:layout_weight="1.22"
-                android:background="@drawable/bg_widget_chip"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/amount_1000"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/widgetQuick4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1.2"
+            android:background="@drawable/bg_widget_chip"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:text="@string/amount_1000"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Rows 4-7: Responsive 3x4 Numeric Keypad (Forced LTR for standard dialer ordering 1-2-3) -->
@@ -416,6 +370,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <TextView
@@ -469,6 +424,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="1"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <TextView
@@ -522,6 +478,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="1"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <TextView
@@ -575,6 +532,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="1"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <ImageView

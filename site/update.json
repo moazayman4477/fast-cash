@@ -1,9 +1,9 @@
 {
-  "versionCode": 6,
-  "versionName": "1.2.1",
-  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=6",
-  "sha256": "ee5135d85e42b70da0d82f80f65da024e986926b195f9c796aad08b96e285fd3",
-  "sizeBytes": 1231638,
-  "releaseNotesAr": "• تثبيت تلقائي في الخلفية (أندرويد 12+)\n• زر لتفعيل التثبيت التلقائي مسبقاً\n• عرض ملاحظات التحديث في نقاط مختصرة\n• تحسينات الـ Widget: خانة أعرض، مسح الرقم فقط، تعديل سريع، ونسخ الكود",
-  "releasedAt": "2026-12-30T20:13:09Z"
+  "versionCode": 7,
+  "versionName": "1.2.2",
+  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=7",
+  "sha256": "36ede7a74e1a531fb9bad02ceda906b703b4eb6af1de75e77bf4a6d6804da582",
+  "sizeBytes": 1231441,
+  "releaseNotesAr": "• إصلاح مشكلة تحميل الـ Widget على أندرويد 9\n• تبسيط بنية الـ Widget لضمان إعادة التحميل بعد التحديث\n• الحفاظ على التصميم الجديد والمميزات كاملة",
+  "releasedAt": "2026-12-30T20:44:25Z"
 }
