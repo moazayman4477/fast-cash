@@ -998,7 +998,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleInstallRequest(manifest: UpdateManifest) {
         when (UpdateManager.launchInstall(this, manifest)) {
-            InstallLaunchResult.Launched -> Unit
+            InstallLaunchResult.Launched -> {
+                aboutUpdatesDialog.dismiss()
+                finish()
+            }
             InstallLaunchResult.NeedsUnknownSourcesPermission -> {
                 pendingInstallManifest = manifest
                 val builder = AlertDialog.Builder(this)

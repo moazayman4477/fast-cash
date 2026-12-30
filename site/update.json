@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "1.1.1",
-  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=3",
-  "sha256": "e38c9ca2ee0b6978987c08001c2d1889bf0d74fecc83fb5c3edbd1fd3356897d",
-  "sizeBytes": 1185807,
-  "releaseNotesAr": "تحسين شكل أيقونة عن المطوّر والتحديثات، وإضافة حذف عنصر واحد من السجل، وإصلاح مشكلة تحميل الـ Widget.",
-  "releasedAt": "2026-12-30T17:39:35Z"
+  "versionCode": 4,
+  "versionName": "1.1.2",
+  "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=4",
+  "sha256": "6a20b030f4a844cbf70c604946b20d6788a711889f434cb8e407efe773a5e1c5",
+  "sizeBytes": 1185914,
+  "releaseNotesAr": "إصلاح فحص توقيع التحديثات على أندرويد 9 و10، وتثبيت تلقائي يستبدل النسخة الحالية فورًا، مع تحسينات الأيقونة وحذف عنصر من السجل وإصلاح الـ Widget.",
+  "releasedAt": "2026-12-30T17:46:26Z"
 }

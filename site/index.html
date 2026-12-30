@@ -21,7 +21,7 @@
       capture_pageleave: true,
       autocapture: true
     });
-    posthog.register({ platform: "web", app_version: "1.1.1" });
+    posthog.register({ platform: "web", app_version: "1.1.2" });
   </script>
   <style>
     @font-face {
@@ -598,7 +598,7 @@
         </span>
         <span class="brand-name">Fast Cash</span>
       </a>
-      <span class="header-meta" id="headerVersion">Android · v1.1.1</span>
+      <span class="header-meta" id="headerVersion">Android · v1.1.2</span>
     </div>
   </header>
 
@@ -771,7 +771,7 @@
         downloadBtn.addEventListener("click", () => {
           try {
             if (window.posthog && typeof window.posthog.capture === "function") {
-              window.posthog.capture("apk_download_clicked", { version: "1.1.1", source: "hero_cta" });
+              window.posthog.capture("apk_download_clicked", { version: "1.1.2", source: "hero_cta" });
             }
           } catch (_) {}
         });

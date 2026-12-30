@@ -34,6 +34,7 @@ class AboutUpdatesDialog(
 ) {
 
     private var dialog: AlertDialog? = null
+    private var autoInstallOnReady = false
     private var tvStatus: TextView? = null
     private var tvReleaseNotes: TextView? = null
     private var rowProgress: View? = null
@@ -52,6 +53,11 @@ class AboutUpdatesDialog(
     }
 
     fun isShowing(): Boolean = dialog?.isShowing == true
+
+    fun dismiss() {
+        autoInstallOnReady = false
+        dialog?.dismiss()
+    }
 
     fun show() {
         if (isShowing()) {
@@ -108,6 +114,7 @@ class AboutUpdatesDialog(
             .create()
         created.setOnDismissListener {
             UpdateManager.removeListener(stateListener)
+            autoInstallOnReady = false
             dialog = null
             tvStatus = null
             tvReleaseNotes = null
@@ -145,6 +152,7 @@ class AboutUpdatesDialog(
             }
             UpdatePhase.AVAILABLE -> {
                 if (manifest != null) {
+                    autoInstallOnReady = true
                     UpdateManager.startDownloadAsync(activity, manifest, auto = false)
                 } else {
                     UpdateManager.checkAsync(activity, force = true)
@@ -152,6 +160,7 @@ class AboutUpdatesDialog(
             }
             UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING -> Unit
             UpdatePhase.IDLE, UpdatePhase.UP_TO_DATE, UpdatePhase.ERROR -> {
+                autoInstallOnReady = state.phase == UpdatePhase.ERROR && state.mode == UpdateMode.AUTO_DOWNLOAD
                 UpdateManager.checkAsync(activity, force = true)
             }
         }
@@ -225,8 +234,13 @@ class AboutUpdatesDialog(
                 bindReleaseNotes(notesView, manifest)
                 progressRow.visibility = View.GONE
                 styleAction(actionBtn, R.string.update_btn_install, primary = true, enabled = true)
+                if (autoInstallOnReady && manifest != null && isShowing()) {
+                    autoInstallOnReady = false
+                    onRequestInstall(manifest)
+                }
             }
             UpdatePhase.ERROR -> {
+                autoInstallOnReady = false
                 statusView.text = state.errorMessage ?: activity.getString(R.string.update_err_generic)
                 statusView.setTextColor(ContextCompat.getColor(activity, R.color.error_text))
                 bindReleaseNotes(notesView, manifest)

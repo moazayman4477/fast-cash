@@ -390,7 +390,11 @@ object UpdateManager {
                 throw IllegalStateException("HTTP $code")
             }
 
-            val totalBytes = connection.contentLengthLong.takeIf { it > 0L } ?: manifest.sizeBytes
+            val totalBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                connection.contentLengthLong.takeIf { it > 0L } ?: manifest.sizeBytes
+            } else {
+                connection.contentLength.toLong().takeIf { it > 0L } ?: manifest.sizeBytes
+            }
             if (totalBytes > MAX_APK_BYTES) {
                 throw IllegalStateException("APK exceeds safety limit")
             }
@@ -596,8 +600,10 @@ object UpdateManager {
         expectedVersionCode: Int
     ): Boolean {
         val pm = context.packageManager
+        // On Android 9-10 (API 28-29), PackageManager.getPackageArchiveInfo only collects
+        // certificates when GET_SIGNATURES is set alongside GET_SIGNING_CERTIFICATES.
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
+            PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
         } else {
             PackageManager.GET_SIGNATURES
         }
@@ -621,11 +627,11 @@ object UpdateManager {
     @Suppress("DEPRECATION")
     private fun extractCertSha256Set(info: android.content.pm.PackageInfo): Set<String> {
         val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val signingInfo = info.signingInfo ?: return emptySet()
-            if (signingInfo.hasMultipleSigners()) {
-                signingInfo.apkContentsSigners
-            } else {
-                signingInfo.signingCertificateHistory
+            val signingInfo = info.signingInfo
+            when {
+                signingInfo != null && signingInfo.hasMultipleSigners() -> signingInfo.apkContentsSigners
+                signingInfo != null -> signingInfo.signingCertificateHistory ?: signingInfo.apkContentsSigners
+                else -> info.signatures
             }
         } else {
             info.signatures
