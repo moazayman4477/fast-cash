@@ -5,7 +5,7 @@
 - **Platform:** Android (Native Kotlin + XML Views, `minSdk = 23`, `targetSdk = 35`, `compileSdk = 35`) + Static Landing Page on Cloudflare Pages
 - **Package ID:** `com.cashquick.ussd`
 - **Live Landing Page:** `https://fast-cash-dy6.pages.dev` (Cloudflare Pages project `fast-cash`, connected to `moazayman4477/fast-cash` branch `main`, output dir `site`)
-- **Analytics Platform:** PostHog (EU or US Cloud)
+- **Analytics Platform:** PostHog (US Cloud, Project ID `857583`, Host `https://us.i.posthog.com`, Web SDK Host `https://us-assets.i.posthog.com`, Project Token `phc_CffXJY5Ygv2qejKoLAPjYXZRtS8PRvPkp98Kh9txhGvw`)
 
 ---
 
@@ -20,7 +20,7 @@ Add three focused, low-footprint subsystems to **Fast Cash** while keeping the U
 ### Explicit User Decisions (Non-Negotiable)
 - **Developer card identity:** Name `معاذ أيمن`, subtitle `UI/UX Designer & Developer`, LinkedIn `https://www.linkedin.com/in/moaz-ux/`, WhatsApp `01060057516` (`https://wa.me/201060057516`), Email `moazayman@email.com` (`mailto:moazayman@email.com`).
 - **Landing page copy:** Do **NOT** modify the existing hero facts line (`أوفلاين 100% · بدون صلاحيات`) in `site/index.html`; leave it verbatim.
-- **No country/city tracking in app events:** Every Android PostHog event MUST include `"$geoip_disable": true` so PostHog does not infer or store country/city for app users. (Landing page web analytics keeps standard PostHog visitor/country tracking unless requested otherwise.)
+- **City insights on both app and website (no GPS, focus on City instead of Country):** Keep PostHog GeoIP enrichment enabled (do **NOT** set `$geoip_disable: true`) on both the Android app and `site/index.html` so PostHog automatically populates City (`$geoip_city_name`) and Governorate/Region (`$geoip_subdivision_1_name`) from IP without requesting any Android location/GPS permission. PostHog populates country alongside city automatically on ingest; dashboards focus on City rather than Country.
 - **Zero financial PII:** The app MUST NEVER transmit phone numbers, wallet numbers, contact labels, or transfer amounts to PostHog or any other server.
 - **Zero new Gradle runtime deps:** Use Android built-in `HttpURLConnection`, `org.json`, `JobScheduler`, `NotificationManager`, and `FileProvider` (from existing `androidx.core:core-ktx`).
 
@@ -90,7 +90,7 @@ Uses existing `ThemeOverlay.CashQuick.Dialog` (`20dp` radius, Light & Dark `DayN
   - Enforces an explicit allowlist of event names and safe property keys (rejecting/stripping any accidental phone-like or sensitive keys!).
   - Builds PostHog `/batch/` JSON payload with:
     - `api_key`: configured PostHog project key
-    - `batch`: array of events, each containing `event`, `distinct_id`, `timestamp` (ISO-8601 UTC), and `properties` with `"$geoip_disable": true`, `"platform": "android"`, `"app_version"`, `"app_version_code"`, `"android_sdk"`, `"device_manufacturer"`, `"device_model"`, `"update_mode"`.
+    - `batch`: array of events, each containing `event`, `distinct_id`, `timestamp` (ISO-8601 UTC), and `properties` with `"platform": "android"`, `"app_version"`, `"app_version_code"`, `"android_sdk"`, `"device_manufacturer"`, `"device_model"`, `"update_mode"`. (GeoIP stays enabled so PostHog derives City `$geoip_city_name` without any GPS permission; zero phone numbers, amounts, or contact labels are ever included.)
   - Queue management helper (bounded max 100 events, FIFO drop-oldest).
 - **`data/AnalyticsStore.kt`:** Thin `SharedPreferences` (`cash_quick_analytics`, `MODE_PRIVATE`) storing:
   - Random anonymous `distinct_id` (UUID v4 created once per install).
@@ -121,8 +121,8 @@ Uses existing `ThemeOverlay.CashQuick.Dialog` (`20dp` radius, Light & Dark `DayN
 | `update_install_prompted` | System installer launched for update | `target_version_code` |
 
 ### 4.3 Landing Page (`site/index.html`) Instrumentation
-- Insert non-blocking PostHog JS snippet configured with the user's `POSTHOG_API_KEY` and `POSTHOG_HOST` (leaving placeholders only until the user shares their key; no-op cleanly if unconfigured).
-- Track automatically: `$pageview` (unique visitors, referrers, countries/cities on web, devices/browsers).
+- Insert non-blocking PostHog JS snippet configured with `api_key: "phc_CffXJY5Ygv2qejKoLAPjYXZRtS8PRvPkp98Kh9txhGvw"`, `api_host: "https://us.i.posthog.com"`, and `ui_host: "https://us.posthog.com"` (loaded from `https://us-assets.i.posthog.com`).
+- Track automatically: `$pageview` (unique visitors, referrers, city/region from IP, devices/browsers).
 - Track custom events:
   - `apk_download_clicked`: `{ version, source: "hero_cta" }` on `.download-btn` click.
   - `widget_demo_interacted`: `{ action }` (`digit`, `pill`, `paste`, `contact`, `balance`, `clear`, `open`, `dial`), throttled to once per action type per page load so dashboard counts stay clean.
@@ -201,7 +201,7 @@ Triggered on `push.tags: ["v*"]` and `workflow_dispatch`:
 
 1. **JVM Unit Tests (`./gradlew :app:testDebugUnitTest`):**
    - Retain all existing tests.
-   - Add `AnalyticsPayloadBuilderTest`: verifies JSON schema, `$geoip_disable == true`, zero-PII key allowlist filtering (phone/amount/label dropped), queue FIFO bounding (max 100), and blank-API-key guard.
+   - Add `AnalyticsPayloadBuilderTest`: verifies JSON schema, GeoIP enabled (no `$geoip_disable`), zero-PII key allowlist filtering (phone/amount/label dropped), queue FIFO bounding (max 100), and blank-API-key guard.
    - Add `UpdatePolicyTest`: verifies valid/malformed `update.json` parsing, HTTPS + host allowlist rejection, `isUpdateAvailable`, `shouldAutoCheck`, `shouldNotify`, and constant-time SHA-256 comparison.
 2. **Release Build & Security Audit:**
    - Verify `./gradlew :app:assembleRelease` succeeds with R8 minification & resource shrinking, APK size `< 1.4 MB`.
