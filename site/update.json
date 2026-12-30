@@ -2,8 +2,8 @@
   "versionCode": 3,
   "versionName": "1.1.1",
   "apkUrl": "https://fast-cash-dy6.pages.dev/FastCash.apk?v=3",
-  "sha256": "c7a1f5cfc1dd0674ac6d2513e8cc380226a6d9453c3526173731389e8ca5b3d1",
-  "sizeBytes": 1185816,
+  "sha256": "e38c9ca2ee0b6978987c08001c2d1889bf0d74fecc83fb5c3edbd1fd3356897d",
+  "sizeBytes": 1185807,
   "releaseNotesAr": "تحسين شكل أيقونة عن المطوّر والتحديثات، وإضافة حذف عنصر واحد من السجل، وإصلاح مشكلة تحميل الـ Widget.",
-  "releasedAt": "2026-12-30T17:36:56Z"
+  "releasedAt": "2026-12-30T17:39:35Z"
 }
