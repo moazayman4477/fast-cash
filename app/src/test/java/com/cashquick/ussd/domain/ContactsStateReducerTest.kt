@@ -117,4 +117,27 @@ class ContactsStateReducerTest {
         assertEquals(afterBackfill.favorites, afterNoOverwrite.favorites)
         assertEquals("الاسم الأصلي", afterNoOverwrite.favorites[1].label)
     }
+
+    @Test
+    fun removesSingleRecentAcrossFormatsWhilePreservingOthersAndFavorites() {
+        var state = ContactsState()
+        state = ContactsStateReducer.recordTransfer(state, "01060575945", "أحمد", "100", 1000L)
+        state = ContactsStateReducer.recordTransfer(state, "01112345678", "منى", "200", 2000L)
+        state = ContactsStateReducer.recordTransfer(state, "01223344556", "كريم", "300", 3000L)
+        state = (ContactsStateReducer.saveFavorite(state, "01112345678", "منى") as FavoriteActionResult.Updated).state
+
+        // Remove middle entry using +20 international format and spaces
+        state = ContactsStateReducer.removeRecent(state, "+20 11 1234 5678")
+        assertEquals(listOf("01223344556", "01060575945"), state.recents.map { it.number })
+        // Favorites remain untouched
+        assertTrue(ContactsStateReducer.isFavorite(state, "01112345678"))
+
+        // Removing a non-existent number is a no-op
+        val unchanged = ContactsStateReducer.removeRecent(state, "01599999999")
+        assertEquals(state, unchanged)
+
+        // Removing with Arabic-Indic digits works
+        state = ContactsStateReducer.removeRecent(state, "٠١٢٢٣٣٤٤٥٥٦")
+        assertEquals(listOf("01060575945"), state.recents.map { it.number })
+    }
 }

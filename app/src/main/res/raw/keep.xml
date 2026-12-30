@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@layout/widget_quick_transfer,@xml/quick_transfer_widget_info,@drawable/bg_widget*,@drawable/ic_widget_*" />

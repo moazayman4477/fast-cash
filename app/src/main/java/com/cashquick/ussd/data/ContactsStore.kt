@@ -36,6 +36,12 @@ class ContactsStore(context: Context) {
         return next
     }
 
+    fun removeRecent(number: String): ContactsState {
+        val next = ContactsStateReducer.removeRecent(load(), number)
+        persist(next)
+        return next
+    }
+
     fun clearRecents(): ContactsState {
         val next = ContactsStateReducer.clearRecents(load())
         persist(next)

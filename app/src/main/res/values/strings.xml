@@ -27,6 +27,7 @@
     <string name="cd_contacts">جهات الاتصال</string>
     <string name="cd_recents">الأخيرة</string>
     <string name="cd_clear_recents">مسح الأخيرة</string>
+    <string name="cd_remove_recent">حذف من الأخيرة</string>
     <string name="cd_clear_widget">مسح المسودة</string>
     <string name="cd_open_app">فتح التطبيق</string>
     <string name="cd_backspace">حذف رقم</string>
@@ -59,6 +60,7 @@
     <string name="toast_favorite_removed">تمت الإزالة من المفضلة</string>
     <string name="toast_favorite_limit">وصلت للحد الأقصى للمفضلة (20 رقماً)</string>
     <string name="toast_recents_cleared">تم مسح القائمة الأخيرة</string>
+    <string name="toast_recent_removed">تم حذف الرقم من الأخيرة</string>
 
     <string name="dialog_favorite_title">حفظ في المفضلة</string>
     <string name="dialog_rename_title">تعديل الاسم</string>
@@ -67,6 +69,8 @@
     <string name="dialog_cancel">إلغاء</string>
     <string name="dialog_remove">حذف</string>
     <string name="dialog_rename">تعديل الاسم</string>
+    <string name="dialog_add_favorite">إضافة للمفضلة</string>
+    <string name="dialog_remove_favorite">إزالة من المفضلة</string>
     <string name="dialog_clear_recents_title">مسح الأخيرة؟</string>
     <string name="dialog_clear_recents_message">سيتم حذف جميع الأرقام من قائمة الأخيرة (لن تتأثر المفضلة).</string>
 

@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -70,8 +69,17 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
                 }
                 return
             }
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                refreshAll(context)
+                return
+            }
         }
         super.onReceive(context, intent)
+    }
+
+    override fun onRestored(context: Context, oldWidgetIds: IntArray?, newWidgetIds: IntArray?) {
+        super.onRestored(context, oldWidgetIds, newWidgetIds)
+        refreshAll(context)
     }
 
     override fun onUpdate(
@@ -152,15 +160,17 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
         )
 
         fun refreshAll(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                ComponentName(context, QuickTransferWidgetProvider::class.java)
-            )
-            if (ids.isEmpty()) return
-            val draft = WidgetDraftStore(context).load()
-            val favorites = ContactsStore(context).load().favorites
-            for (id in ids) {
-                updateSingleWidget(context, manager, id, draft, favorites)
+            runCatching {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(
+                    ComponentName(context, QuickTransferWidgetProvider::class.java)
+                )
+                if (ids.isEmpty()) return
+                val draft = WidgetDraftStore(context).load()
+                val favorites = ContactsStore(context).load().favorites
+                for (id in ids) {
+                    updateSingleWidget(context, manager, id, draft, favorites)
+                }
             }
         }
 
@@ -372,7 +382,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             )
             views.setImageViewResource(
                 R.id.widgetKeyDial,
-                if (ready) R.drawable.ic_dial else R.drawable.ic_dial_idle
+                if (ready) R.drawable.ic_widget_dial else R.drawable.ic_widget_dial_idle
             )
             views.setOnClickPendingIntent(
                 R.id.widgetKeyDial,
@@ -421,11 +431,7 @@ class QuickTransferWidgetProvider : AppWidgetProvider() {
             viewId: Int,
             @ColorRes colorRes: Int
         ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                views.setColor(viewId, "setTextColor", colorRes)
-            } else {
-                views.setTextColor(viewId, ContextCompat.getColor(context, colorRes))
-            }
+            views.setTextColor(viewId, ContextCompat.getColor(context, colorRes))
         }
 
         private fun displayChipTitle(fav: SavedContact): String {

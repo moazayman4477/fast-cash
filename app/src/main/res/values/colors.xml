@@ -26,6 +26,8 @@
     <color name="star_active">#F59E0B</color>
     <color name="ripple_neutral">#1F000000</color>
     <color name="ripple_on_primary">#33FFFFFF</color>
+    <color name="widget_surface_pressed">#E5E7EB</color>
+    <color name="widget_red_soft_pressed">#FFE0E0</color>
 
     <color name="launcher_bg">#E60000</color>
 </resources>

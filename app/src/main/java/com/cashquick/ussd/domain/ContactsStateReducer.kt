@@ -79,6 +79,11 @@ object ContactsStateReducer {
         return state.copy(favorites = state.favorites.filterNot { it.number == number })
     }
 
+    fun removeRecent(state: ContactsState, rawNumber: String): ContactsState {
+        val number = EgyptianPhoneParser.normalizeDirect(rawNumber)
+        return state.copy(recents = state.recents.filterNot { it.number == number })
+    }
+
     fun clearRecents(state: ContactsState): ContactsState = state.copy(recents = emptyList())
 
     fun isFavorite(state: ContactsState, rawNumber: String): Boolean {

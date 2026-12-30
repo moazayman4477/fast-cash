@@ -124,7 +124,17 @@ jobs:
           sha256 = os.environ["SHA256"].lower()
           size_bytes = int(os.environ["SIZE_BYTES"])
           released_at = os.environ["RELEASED_AT"]
-          notes = os.environ.get("RELEASE_NOTES_AR", "").strip() or f"تحديث جديد v{version_name} مع تحسينات في الأداء والاستقرار."
+          notes = os.environ.get("RELEASE_NOTES_AR", "").strip()
+          if not notes and os.path.exists("site/update.json"):
+              try:
+                  with open("site/update.json", "r", encoding="utf-8") as existing_f:
+                      existing = json.load(existing_f)
+                  if existing.get("versionCode") == version_code and existing.get("releaseNotesAr"):
+                      notes = str(existing["releaseNotesAr"]).strip()
+              except Exception:
+                  pass
+          if not notes:
+              notes = f"تحديث جديد v{version_name} مع تحسينات في الأداء والاستقرار."
 
           manifest = {
               "versionCode": version_code,

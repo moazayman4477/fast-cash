@@ -142,6 +142,7 @@ class MainActivity : AppCompatActivity() {
         setupInputHandlers()
         setupButtons()
         reloadContactsAndRender()
+        QuickTransferWidgetProvider.refreshAll(this)
         AppShortcutManager.syncFavorites(this, contactsState.favorites)
         UpdateManager.addListener(updateBadgeListener)
         UpdateManager.schedulePeriodicCheck(this)
@@ -806,6 +807,7 @@ class MainActivity : AppCompatActivity() {
             val sub = row.findViewById<TextView>(R.id.tvRecSub)
             val pill = row.findViewById<TextView>(R.id.btnLastAmountPill)
             val star = row.findViewById<ImageButton>(R.id.btnRecStar)
+            val removeBtn = row.findViewById<ImageButton>(R.id.btnRecRemove)
 
             val formatted = EgyptianPhoneParser.formatForDisplay(rec.number)
             if (rec.label.isNotEmpty()) {
@@ -827,6 +829,10 @@ class MainActivity : AppCompatActivity() {
                 setPhoneTextProgrammatically(rec.number)
                 tvAmountError.visibility = View.GONE
                 focusAmountWithKeyboard()
+            }
+            row.setOnLongClickListener {
+                showRecentOptionsDialog(rec)
+                true
             }
 
             if (!rec.lastAmount.isNullOrBlank()) {
@@ -864,8 +870,51 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
             }
+
+            TooltipCompat.setTooltipText(removeBtn, getString(R.string.cd_remove_recent))
+            removeBtn.setOnClickListener {
+                removeSingleRecent(rec.number)
+            }
             containerRecents.addView(row)
         }
+    }
+
+    private fun removeSingleRecent(number: String) {
+        contactsState = store.removeRecent(number)
+        onContactsStateMutated(favoritesChanged = false)
+        showToast(getString(R.string.toast_recent_removed))
+    }
+
+    private fun showRecentOptionsDialog(rec: SavedContact) {
+        val isFav = ContactsStateReducer.isFavorite(contactsState, rec.number)
+        val favLabel = getString(if (isFav) R.string.dialog_remove_favorite else R.string.dialog_add_favorite)
+        val options = arrayOf(getString(R.string.cd_remove_recent), favLabel)
+        val builder = AlertDialog.Builder(this)
+            .setTitle(rec.label.ifEmpty { EgyptianPhoneParser.formatForDisplay(rec.number) })
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> removeSingleRecent(rec.number)
+                    1 -> {
+                        if (isFav) {
+                            contactsState = store.removeFavorite(rec.number)
+                            onContactsStateMutated(favoritesChanged = true)
+                            PostHogClient.track(
+                                this,
+                                "favorite_removed",
+                                mapOf("favorites_count" to contactsState.favorites.size)
+                            )
+                            showToast(getString(R.string.toast_favorite_removed))
+                        } else {
+                            showFavoriteLabelDialog(
+                                title = getString(R.string.dialog_favorite_title),
+                                initialLabel = rec.label,
+                                number = rec.number
+                            )
+                        }
+                    }
+                }
+            }
+        showRtlDialog(builder)
     }
 
     private fun showFavoriteOptionsDialog(fav: SavedContact) {

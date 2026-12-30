@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget"
@@ -12,6 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="46dp"
+        android:baselineAligned="false"
         android:layoutDirection="ltr"
         android:orientation="horizontal">
 
@@ -39,7 +39,7 @@
                 android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textColor="@color/brand_red_accent"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:visibility="gone" />
 
             <TextView
@@ -48,7 +48,6 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center_vertical|start"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -79,7 +78,6 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -108,7 +106,7 @@
             android:contentDescription="@string/cd_paste"
             android:padding="9dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_paste" />
+            android:src="@drawable/ic_widget_paste" />
 
         <ImageView
             android:id="@+id/widgetBtnContacts"
@@ -120,7 +118,7 @@
             android:contentDescription="@string/cd_contacts"
             android:padding="9dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_contacts" />
+            android:src="@drawable/ic_widget_contacts" />
 
         <ImageView
             android:id="@+id/widgetBtnClear"
@@ -132,7 +130,7 @@
             android:contentDescription="@string/cd_clear_widget"
             android:padding="9dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_clear" />
+            android:src="@drawable/ic_widget_clear" />
 
         <ImageView
             android:id="@+id/widgetBtnOpenApp"
@@ -144,7 +142,7 @@
             android:contentDescription="@string/cd_open_app"
             android:padding="9dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_open_app" />
+            android:src="@drawable/ic_widget_open_app" />
 
         <ImageView
             android:id="@+id/widgetBtnBalance"
@@ -156,7 +154,7 @@
             android:contentDescription="@string/cd_balance"
             android:padding="9dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_wallet_balance" />
+            android:src="@drawable/ic_widget_balance" />
     </LinearLayout>
 
     <!-- Row 3: Context-Smart Quick Strip (Favorites when PHONE, Quick Amounts when AMOUNT or no Favorites) -->
@@ -175,7 +173,6 @@
             android:background="@drawable/bg_widget_chip"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -195,7 +192,6 @@
             android:background="@drawable/bg_widget_chip"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -215,7 +211,6 @@
             android:background="@drawable/bg_widget_chip"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -235,7 +230,6 @@
             android:background="@drawable/bg_widget_chip"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -268,20 +262,14 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="1"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widgetKey2"
@@ -289,20 +277,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="2"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widgetKey3"
@@ -310,20 +292,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="3"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Row 5: 4 5 6 -->
@@ -339,20 +315,14 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="4"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widgetKey5"
@@ -360,20 +330,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="5"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widgetKey6"
@@ -381,20 +345,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="6"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Row 6: 7 8 9 -->
@@ -410,20 +368,14 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="7"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widgetKey8"
@@ -431,20 +383,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="8"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widgetKey9"
@@ -452,20 +398,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="9"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Row 7: Backspace · 0 · Dial CTA -->
@@ -485,7 +425,7 @@
                 android:contentDescription="@string/cd_backspace"
                 android:padding="6dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_backspace" />
+                android:src="@drawable/ic_widget_backspace" />
 
             <TextView
                 android:id="@+id/widgetKey0"
@@ -493,20 +433,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="19sp"
-                android:autoSizeMinTextSize="12sp"
-                android:autoSizeTextType="uniform"
                 android:background="@drawable/bg_widget_key"
                 android:fontFamily="sans-serif-medium"
-                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:padding="2dp"
                 android:text="0"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:targetApi="o" />
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/widgetKeyDial"
@@ -518,7 +452,7 @@
                 android:contentDescription="@string/btn_transfer"
                 android:padding="6dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_dial_idle" />
+                android:src="@drawable/ic_widget_dial_idle" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
